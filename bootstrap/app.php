@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SuperadminOnly;
 use App\Http\Middleware\TenantScope;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
