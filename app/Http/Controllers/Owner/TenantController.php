@@ -134,6 +134,11 @@ class TenantController extends Controller
             return back()->with('error', 'No hay administrador en este tenant');
         }
 
+        session([
+            'support_return_admin_id' => Auth::id(),
+            'support_return_url' => url()->previous(),
+        ]);
+
         Auth::login($admin);
 
         return redirect('/dashboard')->with('info', 'Sesión de soporte iniciada');

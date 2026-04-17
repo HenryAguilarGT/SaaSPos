@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Owner\TenantController;
+use App\Http\Controllers\SupportController;
 use App\Http\Controllers\Tenant\CustomerController;
 use App\Http\Controllers\Tenant\FelConfigController;
 use App\Http\Controllers\Tenant\ProductController;
@@ -26,6 +27,8 @@ Route::middleware(['auth'])->group(function () {
             Route::post('tenants/{tenant}/users', [TenantController::class, 'storeUser'])->name('tenants.users.store');
             Route::get('tenants/{tenant}/support-login', [TenantController::class, 'supportLogin'])->name('tenants.support-login');
         });
+
+        Route::get('support/return', [SupportController::class, 'returnToAdmin'])->name('support.return');
     });
 
     Route::middleware(['tenant'])->group(function () {

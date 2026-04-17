@@ -95,6 +95,11 @@
                 @if(session('info'))
                     <div class="alert alert-info">{{ session('info') }}</div>
                 @endif
+                @if(session('support_return_admin_id'))
+                    <div class="mb-4">
+                        <a href="{{ route('owner.support.return') }}" class="btn btn-secondary">Regresar a administración</a>
+                    </div>
+                @endif
                 @yield('content')
             </main>
         </div>
