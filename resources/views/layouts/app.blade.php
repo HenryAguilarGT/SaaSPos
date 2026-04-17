@@ -37,6 +37,7 @@
                 <li class="nav-item"><a class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}" href="/dashboard">Dashboard</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">Productos</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">Clientes</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">Proveedores</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('sales.*') ? 'active' : '' }}" href="{{ route('sales.index') }}">Ventas</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('fel-configs.*') ? 'active' : '' }}" href="{{ route('fel-configs.index') }}">Config FEL</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('company-settings.*') ? 'active' : '' }}" href="{{ route('company-settings.edit') }}">Empresa</a></li>
@@ -76,6 +77,7 @@
                     <li class="nav-item"><a class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}" href="/dashboard">Dashboard</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">Productos</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">Clientes</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">Proveedores</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('sales.*') ? 'active' : '' }}" href="{{ route('sales.index') }}">Ventas</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('fel-configs.*') ? 'active' : '' }}" href="{{ route('fel-configs.index') }}">Config FEL</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('company-settings.*') ? 'active' : '' }}" href="{{ route('company-settings.edit') }}">Empresa</a></li>

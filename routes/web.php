@@ -8,6 +8,7 @@ use App\Http\Controllers\Tenant\CustomerController;
 use App\Http\Controllers\Tenant\FelConfigController;
 use App\Http\Controllers\Tenant\ProductController;
 use App\Http\Controllers\Tenant\SaleController;
+use App\Http\Controllers\Tenant\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'));
@@ -35,6 +36,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['tenant'])->group(function () {
         Route::resource('products', ProductController::class);
         Route::resource('customers', CustomerController::class);
+        Route::resource('suppliers', SupplierController::class)->except(['show']);
         Route::get('sales/print-list', [SaleController::class, 'printIndex'])->name('sales.print-index');
         Route::get('sales/{sale}/print', [SaleController::class, 'print'])->name('sales.print');
         Route::resource('sales', SaleController::class);
