@@ -12,12 +12,19 @@ class Product extends Model
         'tenant_id',
         'name',
         'sku',
+        'barcode',
+        'cost_price',
         'price',
+        'incoming_quantity',
+        'is_service',
         'is_active',
     ];
 
     protected $casts = [
+        'cost_price' => 'decimal:2',
         'price' => 'decimal:2',
+        'incoming_quantity' => 'integer',
+        'is_service' => 'boolean',
         'is_active' => 'boolean',
     ];
 

@@ -29,6 +29,17 @@
         </div>
     </div>
 
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <label>Buscar por código de barras</label>
+            <div class="input-group">
+                <input id="barcodeInput" type="text" class="form-control" placeholder="Escanear o ingresar código de barras" onkeydown="if (event.key === 'Enter') { event.preventDefault(); addItemByBarcode(); }">
+                <button type="button" class="btn btn-primary" onclick="addItemByBarcode()">Agregar</button>
+            </div>
+            <small class="text-muted">Escanea o ingresa el código manualmente.</small>
+        </div>
+    </div>
+
     <h5>Productos</h5>
     <table class="table" id="itemsTable">
         <thead>
@@ -62,41 +73,60 @@
 const products = @json($products);
 let itemCount = 0;
 
-function addItem() {
+function addItem(product = null) {
     const tbody = document.querySelector('#itemsTable tbody');
     const row = document.createElement('tr');
     row.innerHTML = `
         <td>
-            <select name="items[${itemCount}][product_id]" class="form-select product-select" onchange="updatePrice(${itemCount})">
+            <select name="items[${itemCount}][product_id]" class="form-select product-select" onchange="updatePrice(this)">
                 <option value="">Seleccionar</option>
-                ${products.map(p => `<option value="${p.id}" data-price="${p.price}">${p.name} - Q${p.price}</option>`).join('')}
+                ${products.map(p => `<option value="${p.id}" data-price="${p.price}" data-is-service="${p.is_service ? 1 : 0}" data-barcode="${p.barcode || ''}">${p.name}${p.is_service ? ' (Servicio)' : ''}${p.barcode ? ' [' + p.barcode + ']' : ''} - Q${p.price}</option>`).join('')}
             </select>
-            <input type="hidden" name="items[${itemCount}][qty]" value="1" class="qty-input">
         </td>
-        <td><input type="number" class="form-control" value="1" min="0.01" step="0.01" onchange="updateLineTotal(${itemCount})"></td>
+        <td><input type="number" name="items[${itemCount}][qty]" class="form-control qty-input" value="1" min="0.01" step="0.01" onchange="updateLineTotal(this)"></td>
         <td class="unit-price">Q 0.00</td>
         <td class="line-total">Q 0.00</td>
-        <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove(); calculateTotals()">X</button></td>
+        <td><button type="button" class="btn btn-danger btn-sm" onclick="removeItem(this)">X</button></td>
     `;
     tbody.appendChild(row);
+
+    if (product) {
+        const select = row.querySelector('.product-select');
+        select.value = product.id;
+        updatePrice(select);
+    }
+
     itemCount++;
 }
 
-function updatePrice(index) {
-    const row = document.querySelectorAll('#itemsTable tbody tr')[index];
-    const select = row.querySelector('.product-select');
+function updatePrice(select) {
+    const row = select.closest('tr');
     const option = select.options[select.selectedIndex];
-    const price = option.dataset.price || 0;
-    row.querySelector('.unit-price').textContent = 'Q ' + parseFloat(price).toFixed(2);
-    updateLineTotal(index);
+    const price = parseFloat(option.dataset.price) || 0;
+    const isService = option.dataset.isService === '1';
+    const qtyInput = row.querySelector('.qty-input');
+
+    row.querySelector('.unit-price').textContent = 'Q ' + price.toFixed(2);
+
+    if (isService) {
+        qtyInput.value = 1;
+        qtyInput.readOnly = true;
+    } else {
+        qtyInput.readOnly = false;
+        if (parseFloat(qtyInput.value) <= 0) {
+            qtyInput.value = 1;
+        }
+    }
+
+    updateLineTotal(qtyInput);
 }
 
-function updateLineTotal(index) {
-    const row = document.querySelectorAll('#itemsTable tbody tr')[index];
+function updateLineTotal(input) {
+    const row = input.closest('tr');
     const select = row.querySelector('.product-select');
     const option = select.options[select.selectedIndex];
     const price = parseFloat(option.dataset.price) || 0;
-    const qty = parseFloat(row.querySelector('input[type="number"]').value) || 0;
+    const qty = parseFloat(input.value) || 0;
     const total = price * qty;
     row.querySelector('.line-total').textContent = 'Q ' + total.toFixed(2);
     calculateTotals();
@@ -108,7 +138,7 @@ function calculateTotals() {
         const select = row.querySelector('.product-select');
         const option = select.options[select.selectedIndex];
         const price = parseFloat(option.dataset.price) || 0;
-        const qty = parseFloat(row.querySelector('input[type="number"]').value) || 0;
+        const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
         subtotal += price * qty;
     });
     const tax = subtotal * 0.12;
@@ -116,6 +146,41 @@ function calculateTotals() {
     document.getElementById('subtotal').textContent = 'Q ' + subtotal.toFixed(2);
     document.getElementById('tax').textContent = 'Q ' + tax.toFixed(2);
     document.getElementById('total').textContent = 'Q ' + total.toFixed(2);
+}
+
+function addItemByBarcode() {
+    const barcode = document.getElementById('barcodeInput').value.trim();
+    if (!barcode) {
+        return;
+    }
+
+    const product = products.find(p => p.barcode === barcode || p.sku === barcode);
+    if (!product) {
+        alert('Producto no encontrado para el código ingresado.');
+        return;
+    }
+
+    const existingRow = Array.from(document.querySelectorAll('#itemsTable tbody tr')).find(row => {
+        const select = row.querySelector('.product-select');
+        return select.value == product.id;
+    });
+
+    if (existingRow) {
+        const qtyInput = existingRow.querySelector('.qty-input');
+        if (!product.is_service) {
+            qtyInput.value = parseFloat(qtyInput.value || 0) + 1;
+        }
+        updateLineTotal(qtyInput);
+    } else {
+        addItem(product);
+    }
+
+    document.getElementById('barcodeInput').value = '';
+}
+
+function removeItem(button) {
+    button.closest('tr').remove();
+    calculateTotals();
 }
 
 addItem();

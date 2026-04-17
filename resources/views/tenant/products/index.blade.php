@@ -11,6 +11,7 @@
         <tr>
             <th>Nombre</th>
             <th>SKU</th>
+            <th>Código de barras</th>
             <th>Precio</th>
             <th>Estado</th>
             <th>Acciones</th>
@@ -21,6 +22,7 @@
         <tr>
             <td>{{ $product->name }}</td>
             <td><code>{{ $product->sku }}</code></td>
+            <td><code>{{ $product->barcode }}</code></td>
             <td>Q {{ number_format($product->price, 2) }}</td>
             <td>
                 @if($product->is_active)
@@ -40,7 +42,7 @@
             </td>
         </tr>
         @empty
-        <tr><td colspan="5" class="text-center">No hay productos</td></tr>
+        <tr><td colspan="6" class="text-center">No hay productos</td></tr>
         @endforelse
     </tbody>
 </table>

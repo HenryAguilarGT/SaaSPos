@@ -27,10 +27,16 @@ class ProductController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'sku' => 'nullable|string|max:50',
+            'barcode' => 'nullable|string|max:100|unique:products,barcode',
+            'cost_price' => 'required|numeric|min:0',
             'price' => 'required|numeric|min:0',
+            'incoming_quantity' => 'nullable|integer|min:0',
+            'is_service' => 'sometimes|boolean',
         ]);
 
         $data['tenant_id'] = auth()->user()->tenant_id;
+        $data['is_service'] = $request->boolean('is_service');
+        $data['incoming_quantity'] = $data['is_service'] ? 0 : ($data['incoming_quantity'] ?? 0);
 
         Product::create($data);
 
@@ -59,9 +65,17 @@ class ProductController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'sku' => 'nullable|string|max:50',
+            'barcode' => 'nullable|string|max:100|unique:products,barcode,' . $product->id,
+            'cost_price' => 'required|numeric|min:0',
             'price' => 'required|numeric|min:0',
+            'incoming_quantity' => 'nullable|integer|min:0',
+            'is_service' => 'sometimes|boolean',
             'is_active' => 'boolean',
         ]);
+
+        $data['is_service'] = $request->boolean('is_service');
+        $data['is_active'] = $request->boolean('is_active');
+        $data['incoming_quantity'] = $data['is_service'] ? 0 : ($data['incoming_quantity'] ?? 0);
 
         $product->update($data);
 
