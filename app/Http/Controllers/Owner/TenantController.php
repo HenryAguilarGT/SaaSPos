@@ -92,7 +92,10 @@ class TenantController extends Controller
 
     public function activate(Tenant $tenant)
     {
-        $tenant->update(['is_active' => true]);
+        $tenant->update([
+            'status' => 'approved',
+            'is_active' => true,
+        ]);
 
         return back()->with('success', 'Tenant activado');
     }
