@@ -1,7 +1,10 @@
 @extends('layouts.app')
 @section('title', 'Venta #' . $sale->id)
 @section('content')
-<h1>Venta #{{ $sale->id }}</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Venta #{{ $sale->id }}</h1>
+    <a href="{{ route('sales.print', $sale) }}" target="_blank" rel="noopener" class="btn btn-primary">Reimprimir factura</a>
+</div>
 
 <div class="row">
     <div class="col-md-6">
@@ -71,6 +74,18 @@
         @endif
     </div>
 </div>
+@endif
+
+@if(session('trigger_print'))
+<div class="alert alert-info">
+    Se envio la venta a impresion automaticamente. Si no salio el ticket, puedes usar el boton <strong>Reimprimir factura</strong>.
+</div>
+
+<iframe
+    src="{{ route('sales.print', $sale) }}?autoprint=1"
+    title="Impresion automatica de ticket"
+    style="position:absolute;width:0;height:0;border:0;overflow:hidden"
+></iframe>
 @endif
 
 <a href="{{ route('sales.index') }}" class="btn btn-secondary">Volver</a>

@@ -52,6 +52,7 @@
             </td>
             <td>
                 <a href="{{ route('sales.show', $sale) }}" class="btn btn-sm btn-info">Ver</a>
+                <a href="{{ route('sales.print', $sale) }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Imprimir</a>
             </td>
         </tr>
         @empty

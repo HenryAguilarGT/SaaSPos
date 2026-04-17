@@ -35,6 +35,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['tenant'])->group(function () {
         Route::resource('products', ProductController::class);
         Route::resource('customers', CustomerController::class);
+        Route::get('sales/{sale}/print', [SaleController::class, 'print'])->name('sales.print');
         Route::resource('sales', SaleController::class);
         Route::resource('fel-configs', FelConfigController::class);
         Route::get('company-settings', [CompanySettingsController::class, 'edit'])->name('company-settings.edit');

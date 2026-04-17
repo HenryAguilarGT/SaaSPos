@@ -108,13 +108,15 @@ class SaleController extends Controller
                 try {
                     $this->felService->processFelSale($sale);
                 } catch (\Exception $e) {
-                    return redirect()->route('sales.index')
-                        ->with('error', 'Venta creada, pero error al certificar FEL: '.$e->getMessage());
+                    return redirect()->route('sales.show', $sale)
+                        ->with('error', 'Venta creada, pero error al certificar FEL: '.$e->getMessage())
+                        ->with('trigger_print', true);
                 }
             }
 
             return redirect()->route('sales.show', $sale)
-                ->with('success', 'Venta creada exitosamente');
+                ->with('success', 'Venta creada exitosamente')
+                ->with('trigger_print', true);
         });
     }
 
@@ -122,9 +124,18 @@ class SaleController extends Controller
     {
         $this->authorizeSale($sale);
 
-        $sale->load(['customer', 'items', 'electronicDocuments']);
+        $sale->load(['tenant', 'customer', 'items', 'electronicDocuments']);
 
         return view('tenant.sales.show', compact('sale'));
+    }
+
+    public function print(Sale $sale)
+    {
+        $this->authorizeSale($sale);
+
+        $sale->load(['tenant', 'customer', 'items', 'electronicDocuments']);
+
+        return view('tenant.sales.print', compact('sale'));
     }
 
     public function destroy(Sale $sale)
