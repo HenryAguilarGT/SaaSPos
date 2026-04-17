@@ -14,6 +14,10 @@
             <input type="text" name="nit" class="form-control">
         </div>
     </div>
+    <div class="mb-3">
+        <label>Teléfono</label>
+        <input type="text" name="phone" class="form-control">
+    </div>
     <div class="row">
         <div class="col-md-6 mb-3">
             <label>Razón Social</label>

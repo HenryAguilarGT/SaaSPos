@@ -31,6 +31,7 @@ class TenantController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'nit' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:30',
             'legal_name' => 'nullable|string|max:255',
             'trade_name' => 'nullable|string|max:255',
             'address' => 'nullable|string',
@@ -63,6 +64,7 @@ class TenantController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'nit' => 'nullable|string|max:20',
+            'phone' => 'nullable|string|max:30',
             'legal_name' => 'nullable|string|max:255',
             'trade_name' => 'nullable|string|max:255',
             'address' => 'nullable|string',

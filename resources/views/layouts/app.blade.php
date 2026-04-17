@@ -39,6 +39,7 @@
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">Clientes</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('sales.*') ? 'active' : '' }}" href="{{ route('sales.index') }}">Ventas</a></li>
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('fel-configs.*') ? 'active' : '' }}" href="{{ route('fel-configs.index') }}">Config FEL</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('company-settings.*') ? 'active' : '' }}" href="{{ route('company-settings.edit') }}">Empresa</a></li>
                 @endif
             </ul>
             <hr class="border-light">
@@ -77,6 +78,7 @@
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">Clientes</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('sales.*') ? 'active' : '' }}" href="{{ route('sales.index') }}">Ventas</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('fel-configs.*') ? 'active' : '' }}" href="{{ route('fel-configs.index') }}">Config FEL</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('company-settings.*') ? 'active' : '' }}" href="{{ route('company-settings.edit') }}">Empresa</a></li>
                 </ul>
                 <hr class="border-light">
                 <form method="POST" action="{{ route('logout') }}">

@@ -15,6 +15,7 @@
             <div class="card-header">Información Fiscal</div>
             <div class="card-body">
                 <p><strong>NIT:</strong> {{ $tenant->nit }}</p>
+                <p><strong>Teléfono:</strong> {{ $tenant->phone }}</p>
                 <p><strong>Razón Social:</strong> {{ $tenant->legal_name }}</p>
                 <p><strong>Nombre Comercial:</strong> {{ $tenant->trade_name }}</p>
                 <p><strong>Dirección:</strong> {{ $tenant->address }}</p>

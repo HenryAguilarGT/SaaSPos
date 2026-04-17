@@ -12,6 +12,7 @@ class Tenant extends Model
         'slug',
         'status',
         'nit',
+        'phone',
         'legal_name',
         'trade_name',
         'address',

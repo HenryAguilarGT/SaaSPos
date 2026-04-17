@@ -3,6 +3,7 @@
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Owner\TenantController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\Tenant\CompanySettingsController;
 use App\Http\Controllers\Tenant\CustomerController;
 use App\Http\Controllers\Tenant\FelConfigController;
 use App\Http\Controllers\Tenant\ProductController;
@@ -36,6 +37,8 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('customers', CustomerController::class);
         Route::resource('sales', SaleController::class);
         Route::resource('fel-configs', FelConfigController::class);
+        Route::get('company-settings', [CompanySettingsController::class, 'edit'])->name('company-settings.edit');
+        Route::put('company-settings', [CompanySettingsController::class, 'update'])->name('company-settings.update');
     });
 });
 

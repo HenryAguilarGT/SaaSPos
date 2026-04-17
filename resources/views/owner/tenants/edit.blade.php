@@ -15,6 +15,10 @@
             <input type="text" name="nit" class="form-control" value="{{ old('nit', $tenant->nit) }}">
         </div>
     </div>
+    <div class="mb-3">
+        <label>Teléfono</label>
+        <input type="text" name="phone" class="form-control" value="{{ old('phone', $tenant->phone) }}">
+    </div>
     <div class="row">
         <div class="col-md-6 mb-3">
             <label>Razón Social</label>
