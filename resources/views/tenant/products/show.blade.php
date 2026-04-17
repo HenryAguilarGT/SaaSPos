@@ -1,0 +1,25 @@
+@extends('layouts.app')
+@section('title', 'Detalle del Producto')
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Detalle del Producto</h1>
+    <a href="{{ route('products.index') }}" class="btn btn-secondary">Volver a Productos</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="card-title">{{ $product->name }}</h2>
+        <p class="card-text"><strong>SKU:</strong> {{ $product->sku ?? 'N/A' }}</p>
+        <p class="card-text"><strong>Precio:</strong> Q {{ number_format($product->price, 2) }}</p>
+        <p class="card-text"><strong>Estado:</strong>
+            @if($product->is_active)
+                <span class="badge bg-success">Activo</span>
+            @else
+                <span class="badge bg-secondary">Inactivo</span>
+            @endif
+        </p>
+        <p class="card-text"><strong>Creado:</strong> {{ $product->created_at->format('d/m/Y H:i') }}</p>
+        <p class="card-text"><strong>Actualizado:</strong> {{ $product->updated_at->format('d/m/Y H:i') }}</p>
+    </div>
+</div>
+@endsection

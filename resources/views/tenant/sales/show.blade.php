@@ -63,7 +63,12 @@
         @if($doc->series)<p><strong>Serie:</strong> {{ $doc->series }}</p>@endif
         @if($doc->number)<p><strong>Número:</strong> {{ $doc->number }}</p>@endif
         @if($doc->certified_at)<p><strong>Certificado el:</strong> {{ $doc->certified_at }}</p>@endif
-        @if($doc->error_message)<p class="text-danger"><strong>Error:</strong> {{ $doc->error_message }}</p>@endif
+        @if($doc->error_message)
+            <div class="text-danger">
+                <strong>Error:</strong>
+                <div>{!! nl2br(e($doc->error_message)) !!}</div>
+            </div>
+        @endif
     </div>
 </div>
 @endif

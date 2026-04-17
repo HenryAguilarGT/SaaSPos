@@ -67,8 +67,14 @@ class EcofacturaFelProvider implements FelProviderInterface
             ])->post("{$baseUrl}/fel/certificar", $xml);
 
             $body = $response->body();
+            $formattedBody = $this->formatResponseBodyForLog($body);
+            $readableError = $this->formatReadableMessage($body);
 
-            Log::info('FEL Response', ['body' => $body, 'sale_id' => $sale->id]);
+            Log::info('FEL Response', [
+                'body' => $formattedBody,
+                'raw_body' => $body,
+                'sale_id' => $sale->id,
+            ]);
 
             if (str_contains($body, '<uuid>')) {
                 preg_match('/<uuid>(.*?)<\/uuid>/', $body, $uuidMatch);
@@ -87,7 +93,7 @@ class EcofacturaFelProvider implements FelProviderInterface
             return [
                 'success' => false,
                 'error_code' => $this->extractErrorCode($body),
-                'error_message' => $body,
+                'error_message' => $readableError,
                 'raw_response' => $body,
             ];
         } catch (\Exception $e) {
@@ -108,5 +114,31 @@ class EcofacturaFelProvider implements FelProviderInterface
         }
 
         return 'UNKNOWN';
+    }
+
+    protected function formatResponseBodyForLog(string $body): string
+    {
+        if ($json = json_decode($body, true)) {
+            return json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        }
+
+        return $this->formatReadableMessage($body);
+    }
+
+    protected function formatReadableMessage(string $body): string
+    {
+        $body = preg_replace('/<\s*head[^>]*>.*?<\/\s*head\s*>/is', '', $body);
+        $body = preg_replace('/<\s*style[^>]*>.*?<\/\s*style\s*>/is', '', $body);
+        $body = preg_replace('/<\s*script[^>]*>.*?<\/\s*script\s*>/is', '', $body);
+        $body = preg_replace('/<\s*(br|p|div|li|tr|td|th|h[1-6]|hr)[^>]*>/i', "\n", $body);
+        $body = strip_tags($body);
+        $body = html_entity_decode($body, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $body = preg_replace('/\r\n|\r|\n+/', "\n", $body);
+        $body = preg_replace('/[ \t]{2,}/', ' ', $body);
+        $body = preg_replace('/\n\s+/', "\n", $body);
+        $body = preg_replace('/\s+\n/', "\n", $body);
+        $body = preg_replace('/\n{2,}/', "\n", $body);
+
+        return trim($body);
     }
 }
