@@ -69,62 +69,146 @@ Implementación simple usando `tenant_id` en todas las tablas de negocio:
 ### Flujo de Facturación
 
 ```
-Venta → Generar XML (stdTWS) → Enviar a Ecofactura → Procesar respuesta
+Venta → Generar XML (stdTWS) → Envolver en SOAP → Enviar a Ecofactura → Procesar respuesta
 ```
 
-### XML Estructura (stdTWS)
+### Endpoints
+
+| Ambiente | URL Base |
+|----------|----------|
+| Pruebas | `http://pruebas.ecofactura.com.gt:8080/fel` |
+| Producción | `https://ecofactura.com.gt/fel` |
+
+### 1. Validación de NIT (Consulta Receptor)
+
+Verifica si un NIT existe y está vigente en el registro del SAT.
+
+```
+GET /areceptorinfo?Cliente={CLIENTE}&Usuario={USUARIO}&Clave={CLAVE}&Receptorid={NIT}
+```
+
+**Ejemplo:**
+```
+http://pruebas.ecofactura.com.gt:8080/fel/areceptorinfo?Cliente=TEST_CLIENT&Usuario=TEST_USER&Clave=TEST_PASS&Receptorid=1234567-8
+```
+
+**Respuestas:**
+- **Éxito**: XML con información del contribuyente
+- **Error 1050**: NIT no válido según SAT
+- **Error 1051**: NIT no encontrado en SAT
+
+### 2. Certificación de Documento (FACT)
+
+Envía una factura electrónica para certificación.
+
+```
+POST /adocumento
+Content-Type: text/xml; charset=UTF-8
+SOAPAction: FELaction/ADOCUMENTO.Execute
+```
+
+**Estructura del Request (SOAP):**
 
 ```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:fel="FEL">
+    <soapenv:Header/>
+    <soapenv:Body>
+        <fel:Documento.Execute>
+            <fel:Cliente>TU_CLIENTE</fel:Cliente>
+            <fel:Usuario>TU_USUARIO</fel:Usuario>
+            <fel:Clave>TU_CLAVE</fel:Clave>
+            <fel:Nitemisor>TU_CLIENTE</fel:Nitemisor>
+            <fel:Xmldoc><![CDATA[...XML DE FACTURA...]]></fel:Xmldoc>
+        </fel:Documento.Execute>
+    </soapenv:Body>
+</soapenv:Envelope>
+```
+
+**XML de Factura (stdTWS):**
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
 <stdTWS xmlns="FEL">
-  <Trn*>
-    <IdDoc>
-      <TipTrnCod>FACT</TipTrnCod>
-      <TrnFec>2024-01-15T10:30:00</TrnFec>
-    </IdDoc>
-    <Emisor>
-      <NITEmi>1234567-8</NITEmi>
-      <NomEmi>Nombre Tienda</NomEmi>
-    </Emisor>
-    <Receptor>
-      <NITRec>9876543-2</NITRec>
-      <NomRec>Cliente</NomRec>
-    </Receptor>
-    <Items>
-      <Item>
-        <DescProd>Producto</DescProd>
-        <Cantidad>1</Cantidad>
-        <MontoItem>10.00</MontoItem>
-      </Item>
-    </Items>
-    <Totales>
-      <MonTotal>11.20</MonTotal>
-    </Totales>
-  </Trn*>
+    <TrnEstNum>1</TrnEstNum>
+    <TipTrnCod>FACT</TipTrnCod>
+    <TrnNum>1</TrnNum>
+    <TrnFec>2024-01-15</TrnFec>
+    <MonCod>GTQ</MonCod>
+    <TrnBenConNIT>12345678</TrnBenConNIT>
+    <TrnExp>0</TrnExp>
+    <TrnExento>0</TrnExento>
+    <TrnFraseTipo>0</TrnFraseTipo>
+    <TrnEscCod>0</TrnEscCod>
+    <TrnEFACECliCod></TrnEFACECliCod>
+    <TrnEFACECliNom>Nombre Cliente</TrnEFACECliNom>
+    <TrnEFACECliDir>Dirección Cliente</TrnEFACECliDir>
+    <TrnObs>0</TrnObs>
+    <TrnEmail>email@cliente.com</TrnEmail>
+    <stdTWSD>
+        <stdTWS.stdTWSCIt.stdTWSDIt>
+            <TrnLiNum>1</TrnLiNum>
+            <TrnArtCod>PROD001</TrnArtCod>
+            <TrnArtNom>Producto</TrnArtNom>
+            <TrnCan>1.000000</TrnCan>
+            <TrnVUn>11.200000</TrnVUn>
+            <TrnUniMed>UNI</TrnUniMed>
+            <TrnVDes>0</TrnVDes>
+            <TrnArtBienSer>B</TrnArtBienSer>
+            <TrnArtImpAdiCod>0</TrnArtImpAdiCod>
+            <TrnArtImpAdiUniGrav>0</TrnArtImpAdiUniGrav>
+        </stdTWS.stdTWSCIt.stdTWSDIt>
+    </stdTWSD>
 </stdTWS>
 ```
 
-### Tipos Documentales Soportados
+**Campos clave del XML:**
+- `TrnEstNum`: Código de establecimiento (normalmente 1)
+- `TipTrnCod`: Tipo de documento = FACT (factura)
+- `TrnNum`: Número interno de la transacción
+- `TrnFec`: Fecha de la factura (YYYY-MM-DD)
+- `MonCod`: Moneda = GTQ (Quetzal)
+- `TrnBenConNIT`: NIT del receptor (sin guiones)
+- `TrnEFACECliNom`: Nombre del cliente
+- `TrnEFACECliDir`: Dirección del cliente
+- `stdTWSD`: Detalle de items
 
-- **FACT**: Factura electrónica
+**Respuesta de certificación:**
 
-### Validación de NIT
+```xml
+<Respuesta>
+    <uuid>XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX</uuid>
+    <serie>ABC</serie>
+    <numero>12345</numero>
+    <FechaCertificacion>2024-01-15T10:30:00</FechaCertificacion>
+</Respuesta>
+```
 
-Endpoint para validar NIT en tiempo real:
+**Códigos de Error Comunes:**
+| Código | Descripción |
+|--------|-------------|
+| 1 |Error en formato XML |
+| 101 | NIT emisor no válido |
+| 102 | NIT receptor no válido |
+| 103 | XML mal formado |
+| 1050 | NIT no válido según SAT |
+| 1051 | NIT no encontrado en SAT |
+
+### Estructura de Clases
 
 ```
-http://pruebas.ecofactura.com.gt:8080/fel/areceptorinfo?wsdl
+App\Services\Fel\
+├── FelProviderInterface.php      # Interface para providers FEL
+├── EcofacturaFelProvider.php     # Implementación de Ecofactura
+│   ├── validateNit()             # Valida NIT en SAT
+│   ├── certifyDocument()        # Certifica documento FACT
+│   └── generateXml()             # Genera XML (delega al builder)
+├── EcofacturaXmlBuilder.php      # Construye XML stdTWS
+│   └── build()                   # Genera XML de factura
+└── FelService.php                # Orquestador del proceso
+    ├── processFelSale()          # Procesa venta FEL completa
+    └── validateNit()             # Valida NIT
 ```
-
-Parámetros:
-- `Cliente`: ID de cliente
-- `Usuario`: Usuario API
-- `Clave`: Clave API
-- `Receptorid`: NIT a validar
-
-Respuestas:
-- **Éxito**: XML con información del receptor
-- **Error 1050**: NIT no válido según SAT
-- **Error 1051**: NIT no encontrado en SAT
 
 ## 💻 Flujo de Ventas
 
@@ -139,9 +223,11 @@ Respuestas:
 2. Elegir "Factura FEL"
 3. Guardar venta
 4. Crear `ElectronicDocument` (pending)
-5. Generar XML
-6. Enviar a Ecofactura
-7. Actualizar estado (certified/failed)
+5. Generar XML stdTWS
+6. Envolver en SOAP (Documento.Execute)
+7. Enviar a Ecofactura (`/adocumento`)
+8. Extraer respuesta del SOAP
+9. Actualizar estado (certified/failed)
 
 ## 🛠️ Instalación
 
@@ -184,9 +270,8 @@ Tenant Pendiente: admin@elsabor.gt / password
 
 ## 📄 Pendientes / Mejoras Futuras
 
-- [ ] Endpoint de certificación (consultar estado)
-- [ ] Generación de PDF de factura
 - [ ] Descarga de XML certificado
+- [ ] Descarga de PDF de factura
 - [ ] Anulación de documentos
 - [ ] Notas de crédito
 - [ ] Reportes de ventas por período
