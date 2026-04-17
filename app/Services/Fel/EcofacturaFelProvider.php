@@ -25,9 +25,7 @@ class EcofacturaFelProvider implements FelProviderInterface
 
     public function validateNit(string $nit): array
     {
-        $baseUrl = $this->config->base_url ?: 'http://pruebas.ecofactura.com.gt:8080';
-
-        $response = Http::get("{$baseUrl}/fel/areceptorinfo", [
+        $response = Http::get("{$this->getApiRoot()}/areceptorinfo", [
             'Cliente' => $this->config->cliente,
             'Usuario' => $this->config->usuario,
             'Clave' => $this->config->clave,
@@ -57,18 +55,77 @@ class EcofacturaFelProvider implements FelProviderInterface
         return $builder->build();
     }
 
+    protected function getApiRoot(): string
+    {
+        $baseUrl = rtrim($this->config->base_url ?: 'http://pruebas.ecofactura.com.gt:8080', '/');
+
+        if (preg_match('#/fel$#i', $baseUrl)) {
+            return $baseUrl;
+        }
+
+        return $baseUrl . '/fel';
+    }
+
+    protected function sendXmlRequest(string $endpoint, string $xml)
+    {
+        return Http::withHeaders([
+            'Content-Type' => 'text/xml; charset=UTF-8',
+            'SOAPAction' => 'FELaction/ADOCUMENTO.Execute',
+        ])->withBody($xml, 'text/xml; charset=UTF-8')->post($endpoint);
+    }
+
+    protected function buildAdocumentoRequest(Sale $sale, string $xml): string
+    {
+        // El manual indica que Cliente y Nitemisor deben llevar el mismo valor.
+        $nitemisor = $this->config->cliente;
+        $escapedXml = htmlspecialchars($xml, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+
+        return '<?xml version="1.0" encoding="UTF-8"?>'
+            .'<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:fel="FEL">'
+            .'<soapenv:Header/>'
+            .'<soapenv:Body>'
+            .'<fel:Documento.Execute>'
+            .'<fel:Cliente>'.htmlspecialchars($this->config->cliente, ENT_XML1 | ENT_QUOTES, 'UTF-8').'</fel:Cliente>'
+            .'<fel:Usuario>'.htmlspecialchars($this->config->usuario, ENT_XML1 | ENT_QUOTES, 'UTF-8').'</fel:Usuario>'
+            .'<fel:Clave>'.htmlspecialchars($this->config->clave, ENT_XML1 | ENT_QUOTES, 'UTF-8').'</fel:Clave>'
+            .'<fel:Nitemisor>'.htmlspecialchars($nitemisor, ENT_XML1 | ENT_QUOTES, 'UTF-8').'</fel:Nitemisor>'
+            .'<fel:Xmldoc>'.$escapedXml.'</fel:Xmldoc>'
+            .'</fel:Documento.Execute>'
+            .'</soapenv:Body>'
+            .'</soapenv:Envelope>';
+    }
+
     public function certifyDocument(Sale $sale, string $xml): array
     {
-        $baseUrl = $this->config->base_url ?: 'http://pruebas.ecofactura.com.gt:8080';
+        $endpoint = $this->getApiRoot() . '/adocumento';
+        $requestXml = $this->buildAdocumentoRequest($sale, $xml);
 
         try {
-            $response = Http::withHeaders([
-                'Content-Type' => 'application/xml',
-            ])->post("{$baseUrl}/fel/certificar", $xml);
-
+            $response = $this->sendXmlRequest($endpoint, $requestXml);
             $body = $response->body();
             $formattedBody = $this->formatResponseBodyForLog($body);
             $readableError = $this->formatReadableMessage($body);
+
+            if ($response->status() === 404) {
+                $message = "Endpoint no encontrado: {$endpoint}";
+                Log::error('FEL Certification Error', [
+                    'error' => $message,
+                    'sale_id' => $sale->id,
+                    'status' => $response->status(),
+                    'raw_response' => $body,
+                ]);
+
+                return [
+                    'success' => false,
+                    'error_code' => 'ENDPOINT_NOT_FOUND',
+                    'error_message' => $message,
+                    'raw_response' => $body,
+                ];
+            }
+
+            $responseXml = $this->extractSoapResponse($body);
+            $formattedBody = $this->formatResponseBodyForLog($body);
+            $readableError = $this->formatReadableMessage($responseXml ?: $body);
 
             Log::info('FEL Response', [
                 'body' => $formattedBody,
@@ -76,28 +133,28 @@ class EcofacturaFelProvider implements FelProviderInterface
                 'sale_id' => $sale->id,
             ]);
 
-            if (str_contains($body, '<uuid>')) {
-                preg_match('/<uuid>(.*?)<\/uuid>/', $body, $uuidMatch);
-                preg_match('/<serie>(.*?)<\/serie>/', $body, $seriesMatch);
-                preg_match('/<numero>(.*?)<\/numero>/', $body, $numberMatch);
+            $certificationData = $responseXml
+                ? $this->extractCertificationData($responseXml)
+                : null;
 
+            if ($certificationData) {
                 return [
                     'success' => true,
-                    'uuid' => $uuidMatch[1] ?? null,
-                    'series' => $seriesMatch[1] ?? null,
-                    'number' => $numberMatch[1] ?? null,
+                    'uuid' => $certificationData['uuid'],
+                    'series' => $certificationData['series'],
+                    'number' => $certificationData['number'],
                     'raw_response' => $body,
                 ];
             }
 
             return [
                 'success' => false,
-                'error_code' => $this->extractErrorCode($body),
+                'error_code' => $this->extractErrorCode($responseXml ?: $body),
                 'error_message' => $readableError,
                 'raw_response' => $body,
             ];
         } catch (\Exception $e) {
-            Log::error('FEL Certification Error', ['error' => $e->getMessage()]);
+            Log::error('FEL Certification Error', ['error' => $e->getMessage(), 'sale_id' => $sale->id]);
 
             return [
                 'success' => false,
@@ -107,13 +164,66 @@ class EcofacturaFelProvider implements FelProviderInterface
         }
     }
 
+    protected function extractSoapResponse(string $body): ?string
+    {
+        if (preg_match('/<Respuesta>(.*?)<\/Respuesta>/is', $body, $matches)) {
+            return html_entity_decode($matches[1], ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        }
+
+        if (preg_match('/<faultstring>(.*?)<\/faultstring>/is', $body, $matches)) {
+            return trim($matches[1]);
+        }
+
+        return null;
+    }
+
     protected function extractErrorCode(string $body): string
     {
-        if (preg_match('/Error:\s*(\d+)/', $body, $matches)) {
+        if (preg_match('/<Error[^>]*Codigo=["\']?(\d+)["\']?/i', $body, $matches)) {
+            return $matches[1];
+        }
+
+        if (preg_match('/<faultcode>(.*?)<\/faultcode>/is', $body, $matches)) {
+            return trim($matches[1]);
+        }
+
+        if (preg_match('/Error:\s*(\d+)/i', $body, $matches)) {
             return $matches[1];
         }
 
         return 'UNKNOWN';
+    }
+
+    protected function extractCertificationData(string $responseXml): ?array
+    {
+        if (preg_match('/<uuid>(.*?)<\/uuid>/i', $responseXml, $uuidMatch)) {
+            preg_match('/<serie>(.*?)<\/serie>/i', $responseXml, $seriesMatch);
+            preg_match('/<numero>(.*?)<\/numero>/i', $responseXml, $numberMatch);
+
+            return [
+                'uuid' => $uuidMatch[1] ?? null,
+                'series' => $seriesMatch[1] ?? null,
+                'number' => $numberMatch[1] ?? null,
+            ];
+        }
+
+        if (! preg_match('/<DTE\b[^>]*NumeroAutorizacion="([^"]+)"[^>]*Numero="([^"]+)"[^>]*Serie="([^"]+)"/i', $responseXml, $matches)) {
+            if (! preg_match('/<DTE\b[^>]*Serie="([^"]+)"[^>]*Numero="([^"]+)"[^>]*NumeroAutorizacion="([^"]+)"/i', $responseXml, $matches)) {
+                return null;
+            }
+
+            return [
+                'uuid' => $matches[3] ?? null,
+                'series' => $matches[1] ?? null,
+                'number' => $matches[2] ?? null,
+            ];
+        }
+
+        return [
+            'uuid' => $matches[1] ?? null,
+            'series' => $matches[3] ?? null,
+            'number' => $matches[2] ?? null,
+        ];
     }
 
     protected function formatResponseBodyForLog(string $body): string

@@ -22,6 +22,7 @@
     <div class="mb-3">
         <label>Base URL</label>
         <input type="url" name="base_url" class="form-control" value="{{ $felConfig->base_url }}" required>
+        <small class="form-text text-muted">Ingrese la URL base del servicio, sin añadir /fel. Ejemplo: http://pruebas.ecofactura.com.gt:8080</small>
     </div>
     <div class="mb-3">
         <label>Ambiente</label>

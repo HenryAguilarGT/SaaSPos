@@ -60,9 +60,10 @@ class FelServiceTest extends TestCase
 
         $this->assertStringContainsString('<stdTWS xmlns="FEL">', $xml);
         $this->assertStringContainsString('<TipTrnCod>FACT</TipTrnCod>', $xml);
-        $this->assertStringContainsString('<NITEmi>'.$tenant->nit, $xml);
-        $this->assertStringContainsString('<NITRec>'.$customer->nit, $xml);
-        $this->assertStringContainsString('<MonTotal>112.00</MonTotal>', $xml);
+        $this->assertStringContainsString('<TrnNum>'.$sale->id.'</TrnNum>', $xml);
+        $this->assertStringContainsString('<TrnBenConNIT>'.preg_replace('/[^0-9A-Za-z]/', '', $customer->nit), $xml);
+        $this->assertStringContainsString('<TrnEFACECliNom>'.$customer->name, $xml);
+        $this->assertStringContainsString('<stdTWS.stdTWSCIt.stdTWSDIt>', $xml);
     }
 
     public function test_fel_service_can_be_configured()
