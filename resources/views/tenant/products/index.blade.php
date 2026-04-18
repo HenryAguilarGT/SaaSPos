@@ -3,7 +3,10 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Productos</h1>
-    <a href="{{ route('products.create') }}" class="btn btn-primary">Nuevo Producto</a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('restocks.create') }}" class="btn btn-outline-primary">Reabastecer</a>
+        <a href="{{ route('products.create') }}" class="btn btn-primary">Nuevo Producto</a>
+    </div>
 </div>
 
 <table class="table table-striped">
@@ -39,6 +42,7 @@
             </td>
             <td>
                 <a href="{{ route('products.show', $product) }}" class="btn btn-sm btn-info">Ver</a>
+                <a href="{{ route('restocks.create', ['product_id' => $product->id]) }}" class="btn btn-sm btn-primary">Recompra</a>
                 <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-warning">Editar</a>
                 <form method="POST" action="{{ route('products.destroy', $product) }}" class="d-inline">
                     @csrf

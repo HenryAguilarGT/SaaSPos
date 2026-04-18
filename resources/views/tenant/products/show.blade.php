@@ -3,13 +3,17 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Detalle del Producto</h1>
-    <a href="{{ route('products.index') }}" class="btn btn-secondary">Volver a Productos</a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('restocks.create', ['product_id' => $product->id]) }}" class="btn btn-primary">Registrar Recompra</a>
+        <a href="{{ route('products.index') }}" class="btn btn-secondary">Volver a Productos</a>
+    </div>
 </div>
 
 <div class="card">
     <div class="card-body">
         <h2 class="card-title">{{ $product->name }}</h2>
         <p class="card-text"><strong>SKU:</strong> {{ $product->sku ?? 'N/A' }}</p>
+        <p class="card-text"><strong>Existencia:</strong> {{ $product->incoming_quantity }}</p>
         <p class="card-text"><strong>Proveedor:</strong> {{ $product->supplier?->name ?? 'N/A' }}</p>
         <p class="card-text"><strong>Precio:</strong> Q {{ number_format($product->price, 2) }}</p>
         <p class="card-text"><strong>Perecedero:</strong> {{ $product->is_perishable ? 'Sí' : 'No' }}</p>

@@ -7,6 +7,7 @@ use App\Http\Controllers\Tenant\CompanySettingsController;
 use App\Http\Controllers\Tenant\CustomerController;
 use App\Http\Controllers\Tenant\FelConfigController;
 use App\Http\Controllers\Tenant\ProductController;
+use App\Http\Controllers\Tenant\ProductRestockController;
 use App\Http\Controllers\Tenant\SaleController;
 use App\Http\Controllers\Tenant\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware(['tenant'])->group(function () {
         Route::resource('products', ProductController::class);
+        Route::resource('restocks', ProductRestockController::class)->only(['index', 'create', 'store']);
         Route::resource('customers', CustomerController::class);
         Route::resource('suppliers', SupplierController::class)->except(['show']);
         Route::get('sales/print-list', [SaleController::class, 'printIndex'])->name('sales.print-index');

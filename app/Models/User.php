@@ -34,6 +34,11 @@ class User extends Authenticatable
         return $this->hasMany(Sale::class);
     }
 
+    public function restocks(): HasMany
+    {
+        return $this->hasMany(ProductRestock::class);
+    }
+
     public function isSuperadmin(): bool
     {
         return $this->role === 'superadmin';

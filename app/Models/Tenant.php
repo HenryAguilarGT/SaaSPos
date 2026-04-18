@@ -52,6 +52,11 @@ class Tenant extends Model
         return $this->hasMany(Sale::class);
     }
 
+    public function restocks(): HasMany
+    {
+        return $this->hasMany(ProductRestock::class);
+    }
+
     public function felConfig(): HasMany
     {
         return $this->hasMany(TenantFelConfig::class);

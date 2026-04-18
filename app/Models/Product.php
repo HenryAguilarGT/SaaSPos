@@ -47,4 +47,9 @@ class Product extends Model
     {
         return $this->hasMany(SaleItem::class);
     }
+
+    public function restocks(): HasMany
+    {
+        return $this->hasMany(ProductRestock::class);
+    }
 }
