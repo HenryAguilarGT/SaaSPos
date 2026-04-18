@@ -10,6 +10,7 @@ class Product extends Model
 {
     protected $fillable = [
         'tenant_id',
+        'supplier_id',
         'name',
         'sku',
         'barcode',
@@ -35,6 +36,11 @@ class Product extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     public function saleItems(): HasMany

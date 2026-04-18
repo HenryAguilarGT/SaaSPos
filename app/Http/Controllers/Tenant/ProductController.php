@@ -4,13 +4,17 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
     public function index()
     {
         $products = Product::where('tenant_id', auth()->user()->tenant_id)
+            ->with('supplier')
             ->orderByDesc('created_at')
             ->paginate(20);
 
@@ -19,7 +23,11 @@ class ProductController extends Controller
 
     public function create()
     {
-        return view('tenant.products.create');
+        $suppliers = Supplier::where('tenant_id', auth()->user()->tenant_id)
+            ->orderBy('name')
+            ->get();
+
+        return view('tenant.products.create', compact('suppliers'));
     }
 
     public function store(Request $request)
@@ -32,6 +40,11 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'incoming_quantity' => 'nullable|integer|min:0',
             'is_service' => 'sometimes|boolean',
+            'supplier_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('suppliers', 'id')->where(fn ($query) => $query->where('tenant_id', auth()->user()->tenant_id)),
+            ],
             'is_perishable' => 'sometimes|boolean',
             'expiration_date' => 'nullable|date|required_if:is_perishable,1',
         ]);
@@ -41,6 +54,7 @@ class ProductController extends Controller
         $data['is_perishable'] = $request->boolean('is_perishable');
         $data['incoming_quantity'] = $data['is_service'] ? 0 : ($data['incoming_quantity'] ?? 0);
         $data['expiration_date'] = $data['is_perishable'] ? $data['expiration_date'] : null;
+        $data['supplier_id'] = $this->resolveSupplierId($request, $data);
 
         Product::create($data);
 
@@ -51,6 +65,7 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         $this->authorizeProduct($product);
+        $product->load('supplier');
 
         return view('tenant.products.show', compact('product'));
     }
@@ -58,8 +73,11 @@ class ProductController extends Controller
     public function edit(Product $product)
     {
         $this->authorizeProduct($product);
+        $suppliers = Supplier::where('tenant_id', auth()->user()->tenant_id)
+            ->orderBy('name')
+            ->get();
 
-        return view('tenant.products.edit', compact('product'));
+        return view('tenant.products.edit', compact('product', 'suppliers'));
     }
 
     public function update(Request $request, Product $product)
@@ -74,6 +92,11 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'incoming_quantity' => 'nullable|integer|min:0',
             'is_service' => 'sometimes|boolean',
+            'supplier_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('suppliers', 'id')->where(fn ($query) => $query->where('tenant_id', auth()->user()->tenant_id)),
+            ],
             'is_perishable' => 'sometimes|boolean',
             'expiration_date' => 'nullable|date|required_if:is_perishable,1',
             'is_active' => 'boolean',
@@ -84,6 +107,7 @@ class ProductController extends Controller
         $data['is_active'] = $request->boolean('is_active');
         $data['incoming_quantity'] = $data['is_service'] ? 0 : ($data['incoming_quantity'] ?? 0);
         $data['expiration_date'] = $data['is_perishable'] ? $data['expiration_date'] : null;
+        $data['supplier_id'] = $this->resolveSupplierId($request, $data);
 
         $product->update($data);
 
@@ -105,5 +129,19 @@ class ProductController extends Controller
     {
         $tenantId = auth()->user()->tenant_id;
         abort_if($product->tenant_id !== $tenantId, 403);
+    }
+
+    protected function resolveSupplierId(Request $request, array $data): ?int
+    {
+        $hasIncomingStock = ! $data['is_service'] && ($data['incoming_quantity'] ?? 0) > 0;
+        $supplierId = $request->input('supplier_id');
+
+        if ($hasIncomingStock && ! $supplierId) {
+            throw ValidationException::withMessages([
+                'supplier_id' => 'El proveedor es obligatorio cuando se registra cantidad entrante.',
+            ]);
+        }
+
+        return $supplierId ? (int) $supplierId : null;
     }
 }

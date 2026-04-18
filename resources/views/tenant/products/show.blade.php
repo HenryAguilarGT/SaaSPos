@@ -10,6 +10,7 @@
     <div class="card-body">
         <h2 class="card-title">{{ $product->name }}</h2>
         <p class="card-text"><strong>SKU:</strong> {{ $product->sku ?? 'N/A' }}</p>
+        <p class="card-text"><strong>Proveedor:</strong> {{ $product->supplier?->name ?? 'N/A' }}</p>
         <p class="card-text"><strong>Precio:</strong> Q {{ number_format($product->price, 2) }}</p>
         <p class="card-text"><strong>Perecedero:</strong> {{ $product->is_perishable ? 'Sí' : 'No' }}</p>
         <p class="card-text"><strong>Fecha de vencimiento:</strong> {{ $product->expiration_date?->format('d/m/Y') ?? 'N/A' }}</p>

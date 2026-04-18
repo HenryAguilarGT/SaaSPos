@@ -11,6 +11,7 @@
         <tr>
             <th>Nombre</th>
             <th>SKU</th>
+            <th>Proveedor</th>
             <th>Código de barras</th>
             <th>Precio</th>
             <th>Perecedero</th>
@@ -24,6 +25,7 @@
         <tr>
             <td>{{ $product->name }}</td>
             <td><code>{{ $product->sku }}</code></td>
+            <td>{{ $product->supplier?->name ?? 'N/A' }}</td>
             <td><code>{{ $product->barcode }}</code></td>
             <td>Q {{ number_format($product->price, 2) }}</td>
             <td>{{ $product->is_perishable ? 'Sí' : 'No' }}</td>
@@ -46,7 +48,7 @@
             </td>
         </tr>
         @empty
-        <tr><td colspan="8" class="text-center">No hay productos</td></tr>
+        <tr><td colspan="9" class="text-center">No hay productos</td></tr>
         @endforelse
     </tbody>
 </table>

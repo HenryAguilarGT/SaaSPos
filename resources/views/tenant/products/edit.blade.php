@@ -37,6 +37,17 @@
         <label>Cantidad entrante</label>
         <input type="number" name="incoming_quantity" step="1" min="0" class="form-control" value="{{ old('incoming_quantity', $product->incoming_quantity) }}">
     </div>
+    <div class="mb-3" id="supplierGroup">
+        <label>Proveedor</label>
+        <select name="supplier_id" class="form-control">
+            <option value="">Seleccione un proveedor</option>
+            @foreach($suppliers as $supplier)
+                <option value="{{ $supplier->id }}" {{ (string) old('supplier_id', $product->supplier_id) === (string) $supplier->id ? 'selected' : '' }}>
+                    {{ $supplier->name }}
+                </option>
+            @endforeach
+        </select>
+    </div>
     <div class="mb-3" id="expirationDateGroup">
         <label>Fecha de vencimiento</label>
         <input type="date" name="expiration_date" class="form-control" value="{{ old('expiration_date', optional($product->expiration_date)->format('Y-m-d')) }}">
@@ -54,10 +65,19 @@
 function toggleServiceFields() {
     const isService = document.getElementById('is_service').checked;
     const quantityInput = document.querySelector('input[name="incoming_quantity"]');
+    const supplierInput = document.querySelector('select[name="supplier_id"]');
+    const supplierGroup = document.getElementById('supplierGroup');
+
     quantityInput.disabled = isService;
+    supplierInput.disabled = isService;
+    supplierGroup.style.display = isService ? 'none' : 'block';
+
     if (isService) {
         quantityInput.value = 0;
+        supplierInput.value = '';
     }
+
+    toggleSupplierRequirement();
 }
 
 function togglePerishableFields() {
@@ -73,9 +93,18 @@ function togglePerishableFields() {
     }
 }
 
+function toggleSupplierRequirement() {
+    const isService = document.getElementById('is_service').checked;
+    const incomingQuantity = Number(document.querySelector('input[name="incoming_quantity"]').value || 0);
+    const supplierInput = document.querySelector('select[name="supplier_id"]');
+
+    supplierInput.required = !isService && incomingQuantity > 0;
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     toggleServiceFields();
     togglePerishableFields();
+    document.querySelector('input[name="incoming_quantity"]').addEventListener('input', toggleSupplierRequirement);
 });
 </script>
 @endsection
