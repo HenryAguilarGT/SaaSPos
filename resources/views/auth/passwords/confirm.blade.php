@@ -1,49 +1,43 @@
-@extends('layouts.app')
+@extends('layouts.marketing')
+
+@section('title', 'Confirmar contraseña - SaaS POS')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Confirm Password') }}</div>
+<section class="marketing-page auth-page">
+    <div class="container">
+        <div class="auth-showcase">
+            <div class="auth-panel auth-panel-dark">
+                <span class="marketing-kicker">Seguridad comercial</span>
+                <h1>Confirmá tu identidad para continuar.</h1>
+                <p>Protegemos las acciones sensibles dentro de una operación donde inventario, precios y ventas importan de verdad.</p>
+                <img src="{{ asset('images/marketing/auth-growth.svg') }}" alt="Ilustración de seguridad comercial" class="img-fluid auth-illustration">
+            </div>
+            <div class="auth-panel auth-panel-form">
+                <h2>Confirmar contraseña</h2>
+                <p class="text-muted mb-4">Ingresá tu contraseña actual para continuar con esta acción.</p>
 
-                <div class="card-body">
-                    {{ __('Please confirm your password before continuing.') }}
+                <form method="POST" action="{{ route('password.confirm') }}">
+                    @csrf
 
-                    <form method="POST" action="{{ route('password.confirm') }}">
-                        @csrf
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input id="password" type="password" class="form-control form-control-lg @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
 
-                        <div class="row mb-3">
-                            <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
+                    <button type="submit" class="btn btn-primary btn-lg w-100">Confirmar</button>
+                </form>
 
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-8 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Confirm Password') }}
-                                </button>
-
-                                @if (Route::has('password.request'))
-                                    <a class="btn btn-link" href="{{ route('password.request') }}">
-                                        {{ __('Forgot Your Password?') }}
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    </form>
-                </div>
+                @if (Route::has('password.request'))
+                    <div class="mt-4 text-center">
+                        <a href="{{ route('password.request') }}" class="marketing-link-strong">¿Olvidaste tu contraseña?</a>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
-</div>
+</section>
 @endsection

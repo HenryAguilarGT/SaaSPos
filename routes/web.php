@@ -13,6 +13,9 @@ use App\Http\Controllers\Tenant\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'));
+Route::view('/acerca-de', 'marketing.about')->name('marketing.about');
+Route::view('/precios', 'marketing.pricing')->name('marketing.pricing');
+Route::view('/contactenos', 'marketing.contact')->name('marketing.contact');
 
 Auth::routes();
 
