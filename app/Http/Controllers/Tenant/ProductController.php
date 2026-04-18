@@ -32,11 +32,15 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'incoming_quantity' => 'nullable|integer|min:0',
             'is_service' => 'sometimes|boolean',
+            'is_perishable' => 'sometimes|boolean',
+            'expiration_date' => 'nullable|date|required_if:is_perishable,1',
         ]);
 
         $data['tenant_id'] = auth()->user()->tenant_id;
         $data['is_service'] = $request->boolean('is_service');
+        $data['is_perishable'] = $request->boolean('is_perishable');
         $data['incoming_quantity'] = $data['is_service'] ? 0 : ($data['incoming_quantity'] ?? 0);
+        $data['expiration_date'] = $data['is_perishable'] ? $data['expiration_date'] : null;
 
         Product::create($data);
 
@@ -70,12 +74,16 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'incoming_quantity' => 'nullable|integer|min:0',
             'is_service' => 'sometimes|boolean',
+            'is_perishable' => 'sometimes|boolean',
+            'expiration_date' => 'nullable|date|required_if:is_perishable,1',
             'is_active' => 'boolean',
         ]);
 
         $data['is_service'] = $request->boolean('is_service');
+        $data['is_perishable'] = $request->boolean('is_perishable');
         $data['is_active'] = $request->boolean('is_active');
         $data['incoming_quantity'] = $data['is_service'] ? 0 : ($data['incoming_quantity'] ?? 0);
+        $data['expiration_date'] = $data['is_perishable'] ? $data['expiration_date'] : null;
 
         $product->update($data);
 

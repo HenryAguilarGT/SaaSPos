@@ -7,35 +7,43 @@
     @method('PUT')
     <div class="mb-3">
         <label>Nombre</label>
-        <input type="text" name="name" class="form-control" value="{{ $product->name }}" required>
+        <input type="text" name="name" class="form-control" value="{{ old('name', $product->name) }}" required>
     </div>
     <div class="mb-3 form-check">
-        <input type="checkbox" class="form-check-input" id="is_service" name="is_service" value="1" {{ $product->is_service ? 'checked' : '' }} onchange="toggleServiceFields()">
+        <input type="checkbox" class="form-check-input" id="is_service" name="is_service" value="1" {{ old('is_service', $product->is_service) ? 'checked' : '' }} onchange="toggleServiceFields()">
         <label class="form-check-label" for="is_service">Es servicio</label>
+    </div>
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="is_perishable" name="is_perishable" value="1" {{ old('is_perishable', $product->is_perishable) ? 'checked' : '' }} onchange="togglePerishableFields()">
+        <label class="form-check-label" for="is_perishable">Es perecedero</label>
     </div>
     <div class="mb-3">
         <label>SKU</label>
-        <input type="text" name="sku" class="form-control" value="{{ $product->sku }}">
+        <input type="text" name="sku" class="form-control" value="{{ old('sku', $product->sku) }}">
     </div>
     <div class="mb-3">
         <label>Código de barras</label>
-        <input type="text" name="barcode" class="form-control" value="{{ $product->barcode }}">
+        <input type="text" name="barcode" class="form-control" value="{{ old('barcode', $product->barcode) }}">
     </div>
     <div class="mb-3">
         <label>Precio</label>
-        <input type="number" name="price" step="0.01" class="form-control" value="{{ $product->price }}" required>
+        <input type="number" name="price" step="0.01" class="form-control" value="{{ old('price', $product->price) }}" required>
     </div>
     <div class="mb-3">
         <label>Precio de costo</label>
-        <input type="number" name="cost_price" step="0.01" class="form-control" value="{{ $product->cost_price }}" required>
+        <input type="number" name="cost_price" step="0.01" class="form-control" value="{{ old('cost_price', $product->cost_price) }}" required>
     </div>
     <div class="mb-3" id="incomingQuantityGroup">
         <label>Cantidad entrante</label>
-        <input type="number" name="incoming_quantity" step="1" min="0" class="form-control" value="{{ $product->incoming_quantity }}">
+        <input type="number" name="incoming_quantity" step="1" min="0" class="form-control" value="{{ old('incoming_quantity', $product->incoming_quantity) }}">
+    </div>
+    <div class="mb-3" id="expirationDateGroup">
+        <label>Fecha de vencimiento</label>
+        <input type="date" name="expiration_date" class="form-control" value="{{ old('expiration_date', optional($product->expiration_date)->format('Y-m-d')) }}">
     </div>
     <div class="mb-3">
         <label>
-            <input type="checkbox" name="is_active" value="1" {{ $product->is_active ? 'checked' : '' }}> Activo
+            <input type="checkbox" name="is_active" value="1" {{ old('is_active', $product->is_active) ? 'checked' : '' }}> Activo
         </label>
     </div>
     <button type="submit" class="btn btn-primary">Actualizar</button>
@@ -52,8 +60,22 @@ function toggleServiceFields() {
     }
 }
 
+function togglePerishableFields() {
+    const isPerishable = document.getElementById('is_perishable').checked;
+    const expirationGroup = document.getElementById('expirationDateGroup');
+    const expirationInput = document.querySelector('input[name="expiration_date"]');
+
+    expirationGroup.style.display = isPerishable ? 'block' : 'none';
+    expirationInput.disabled = !isPerishable;
+
+    if (!isPerishable) {
+        expirationInput.value = '';
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     toggleServiceFields();
+    togglePerishableFields();
 });
 </script>
 @endsection

@@ -11,6 +11,8 @@
         <h2 class="card-title">{{ $product->name }}</h2>
         <p class="card-text"><strong>SKU:</strong> {{ $product->sku ?? 'N/A' }}</p>
         <p class="card-text"><strong>Precio:</strong> Q {{ number_format($product->price, 2) }}</p>
+        <p class="card-text"><strong>Perecedero:</strong> {{ $product->is_perishable ? 'Sí' : 'No' }}</p>
+        <p class="card-text"><strong>Fecha de vencimiento:</strong> {{ $product->expiration_date?->format('d/m/Y') ?? 'N/A' }}</p>
         <p class="card-text"><strong>Estado:</strong>
             @if($product->is_active)
                 <span class="badge bg-success">Activo</span>

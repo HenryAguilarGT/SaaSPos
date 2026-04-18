@@ -17,6 +17,8 @@ class Product extends Model
         'price',
         'incoming_quantity',
         'is_service',
+        'is_perishable',
+        'expiration_date',
         'is_active',
     ];
 
@@ -25,6 +27,8 @@ class Product extends Model
         'price' => 'decimal:2',
         'incoming_quantity' => 'integer',
         'is_service' => 'boolean',
+        'is_perishable' => 'boolean',
+        'expiration_date' => 'date',
         'is_active' => 'boolean',
     ];
 

@@ -13,6 +13,8 @@
             <th>SKU</th>
             <th>Código de barras</th>
             <th>Precio</th>
+            <th>Perecedero</th>
+            <th>Vence</th>
             <th>Estado</th>
             <th>Acciones</th>
         </tr>
@@ -24,6 +26,8 @@
             <td><code>{{ $product->sku }}</code></td>
             <td><code>{{ $product->barcode }}</code></td>
             <td>Q {{ number_format($product->price, 2) }}</td>
+            <td>{{ $product->is_perishable ? 'Sí' : 'No' }}</td>
+            <td>{{ $product->expiration_date?->format('d/m/Y') ?? 'N/A' }}</td>
             <td>
                 @if($product->is_active)
                     <span class="badge bg-success">Activo</span>
@@ -42,7 +46,7 @@
             </td>
         </tr>
         @empty
-        <tr><td colspan="6" class="text-center">No hay productos</td></tr>
+        <tr><td colspan="8" class="text-center">No hay productos</td></tr>
         @endforelse
     </tbody>
 </table>

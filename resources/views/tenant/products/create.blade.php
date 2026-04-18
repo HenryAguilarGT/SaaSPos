@@ -6,31 +6,39 @@
     @csrf
     <div class="mb-3">
         <label>Nombre</label>
-        <input type="text" name="name" class="form-control" required>
+        <input type="text" name="name" class="form-control" value="{{ old('name') }}" required>
     </div>
-        <div class="mb-3 form-check">
-        <input type="checkbox" class="form-check-input" id="is_service" name="is_service" value="1" onchange="toggleServiceFields()">
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="is_service" name="is_service" value="1" {{ old('is_service') ? 'checked' : '' }} onchange="toggleServiceFields()">
         <label class="form-check-label" for="is_service">Es servicio</label>
+    </div>
+    <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="is_perishable" name="is_perishable" value="1" {{ old('is_perishable') ? 'checked' : '' }} onchange="togglePerishableFields()">
+        <label class="form-check-label" for="is_perishable">Es perecedero</label>
     </div>
     <div class="mb-3">
         <label>SKU</label>
-        <input type="text" name="sku" class="form-control">
+        <input type="text" name="sku" class="form-control" value="{{ old('sku') }}">
     </div>
     <div class="mb-3">
         <label>Código de barras</label>
-        <input type="text" name="barcode" class="form-control">
+        <input type="text" name="barcode" class="form-control" value="{{ old('barcode') }}">
     </div>
     <div class="mb-3">
         <label>Precio</label>
-        <input type="number" name="price" step="0.01" class="form-control" required>
+        <input type="number" name="price" step="0.01" class="form-control" value="{{ old('price') }}" required>
     </div>
     <div class="mb-3">
         <label>Precio de costo</label>
-        <input type="number" name="cost_price" step="0.01" class="form-control" value="0.00" required>
+        <input type="number" name="cost_price" step="0.01" class="form-control" value="{{ old('cost_price', '0.00') }}" required>
     </div>
     <div class="mb-3" id="incomingQuantityGroup">
         <label>Cantidad entrante</label>
-        <input type="number" name="incoming_quantity" step="1" min="0" class="form-control" value="0">
+        <input type="number" name="incoming_quantity" step="1" min="0" class="form-control" value="{{ old('incoming_quantity', 0) }}">
+    </div>
+    <div class="mb-3" id="expirationDateGroup">
+        <label>Fecha de vencimiento</label>
+        <input type="date" name="expiration_date" class="form-control" value="{{ old('expiration_date') }}">
     </div>
     <button type="submit" class="btn btn-primary">Crear</button>
     <a href="{{ route('products.index') }}" class="btn btn-secondary">Cancelar</a>
@@ -45,5 +53,23 @@ function toggleServiceFields() {
         quantityInput.value = 0;
     }
 }
+
+function togglePerishableFields() {
+    const isPerishable = document.getElementById('is_perishable').checked;
+    const expirationGroup = document.getElementById('expirationDateGroup');
+    const expirationInput = document.querySelector('input[name="expiration_date"]');
+
+    expirationGroup.style.display = isPerishable ? 'block' : 'none';
+    expirationInput.disabled = !isPerishable;
+
+    if (!isPerishable) {
+        expirationInput.value = '';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    toggleServiceFields();
+    togglePerishableFields();
+});
 </script>
 @endsection
