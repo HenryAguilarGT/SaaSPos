@@ -9,53 +9,94 @@
     </div>
 </div>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>SKU</th>
-            <th>Proveedor</th>
-            <th>Código de barras</th>
-            <th>Precio</th>
-            <th>Perecedero</th>
-            <th>Vence</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @forelse($products as $product)
-        <tr>
-            <td>{{ $product->name }}</td>
-            <td><code>{{ $product->sku }}</code></td>
-            <td>{{ $product->supplier?->name ?? 'N/A' }}</td>
-            <td><code>{{ $product->barcode }}</code></td>
-            <td>Q {{ number_format($product->price, 2) }}</td>
-            <td>{{ $product->is_perishable ? 'Sí' : 'No' }}</td>
-            <td>{{ $product->expiration_date?->format('d/m/Y') ?? 'N/A' }}</td>
-            <td>
+<div class="d-none d-md-block">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>SKU</th>
+                <th>Proveedor</th>
+                <th>Código de barras</th>
+                <th>Precio</th>
+                <th>Perecedero</th>
+                <th>Vence</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($products as $product)
+            <tr>
+                <td>{{ $product->name }}</td>
+                <td><code>{{ $product->sku }}</code></td>
+                <td>{{ $product->supplier?->name ?? 'N/A' }}</td>
+                <td><code>{{ $product->barcode }}</code></td>
+                <td>Q {{ number_format($product->price, 2) }}</td>
+                <td>{{ $product->is_perishable ? 'Sí' : 'No' }}</td>
+                <td>{{ $product->expiration_date?->format('d/m/Y') ?? 'N/A' }}</td>
+                <td>
+                    @if($product->is_active)
+                        <span class="badge bg-success">Activo</span>
+                    @else
+                        <span class="badge bg-secondary">Inactivo</span>
+                    @endif
+                </td>
+                <td>
+                    <a href="{{ route('products.show', $product) }}" class="btn btn-sm btn-info">Ver</a>
+                    <a href="{{ route('restocks.create', ['product_id' => $product->id]) }}" class="btn btn-sm btn-primary">Recompra</a>
+                    <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-warning">Editar</a>
+                    <form method="POST" action="{{ route('products.destroy', $product) }}" class="d-inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar?')">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            @empty
+            <tr><td colspan="9" class="text-center">No hay productos</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
+
+<div class="d-md-none">
+    @forelse($products as $product)
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                    <h5 class="card-title mb-1">{{ $product->name }}</h5>
+                    <small class="text-muted">SKU: {{ $product->sku ?: 'N/A' }}</small>
+                </div>
                 @if($product->is_active)
                     <span class="badge bg-success">Activo</span>
                 @else
                     <span class="badge bg-secondary">Inactivo</span>
                 @endif
-            </td>
-            <td>
+            </div>
+            <p class="mb-1"><strong>Proveedor:</strong> {{ $product->supplier?->name ?? 'N/A' }}</p>
+            <p class="mb-1"><strong>Código:</strong> {{ $product->barcode ?: 'N/A' }}</p>
+            <p class="mb-1"><strong>Precio:</strong> Q {{ number_format($product->price, 2) }}</p>
+            <p class="mb-1"><strong>Perecedero:</strong> {{ $product->is_perishable ? 'Sí' : 'No' }}</p>
+            <p class="mb-3"><strong>Vence:</strong> {{ $product->expiration_date?->format('d/m/Y') ?? 'N/A' }}</p>
+            <div class="d-grid gap-2">
                 <a href="{{ route('products.show', $product) }}" class="btn btn-sm btn-info">Ver</a>
                 <a href="{{ route('restocks.create', ['product_id' => $product->id]) }}" class="btn btn-sm btn-primary">Recompra</a>
                 <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-warning">Editar</a>
-                <form method="POST" action="{{ route('products.destroy', $product) }}" class="d-inline">
+                <form method="POST" action="{{ route('products.destroy', $product) }}">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar?')">Eliminar</button>
+                    <button type="submit" class="btn btn-sm btn-danger w-100" onclick="return confirm('¿Eliminar?')">Eliminar</button>
                 </form>
-            </td>
-        </tr>
-        @empty
-        <tr><td colspan="9" class="text-center">No hay productos</td></tr>
-        @endforelse
-    </tbody>
-</table>
+            </div>
+        </div>
+    </div>
+    @empty
+    <div class="card">
+        <div class="card-body text-center">No hay productos</div>
+    </div>
+    @endforelse
+</div>
 
 {{ $products->links() }}
 @endsection

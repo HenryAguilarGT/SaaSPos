@@ -5,52 +5,66 @@
 <form method="POST" action="{{ route('products.update', $product) }}">
     @csrf
     @method('PUT')
-    <div class="mb-3">
-        <label>Nombre</label>
-        <input type="text" name="name" class="form-control" value="{{ old('name', $product->name) }}" required>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label>Nombre</label>
+            <input type="text" name="name" class="form-control" value="{{ old('name', $product->name) }}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label>SKU</label>
+            <input type="text" name="sku" class="form-control" value="{{ old('sku', $product->sku) }}">
+        </div>
     </div>
-    <div class="mb-3 form-check">
-        <input type="checkbox" class="form-check-input" id="is_service" name="is_service" value="1" {{ old('is_service', $product->is_service) ? 'checked' : '' }} onchange="toggleServiceFields()">
-        <label class="form-check-label" for="is_service">Es servicio</label>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label>Código de barras</label>
+            <input type="text" name="barcode" class="form-control" value="{{ old('barcode', $product->barcode) }}">
+        </div>
+        <div class="col-md-6 mb-3" id="supplierGroup">
+            <label>Proveedor</label>
+            <select name="supplier_id" class="form-control">
+                <option value="">Seleccione un proveedor</option>
+                @foreach($suppliers as $supplier)
+                    <option value="{{ $supplier->id }}" {{ (string) old('supplier_id', $product->supplier_id) === (string) $supplier->id ? 'selected' : '' }}>
+                        {{ $supplier->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
     </div>
-    <div class="mb-3 form-check">
-        <input type="checkbox" class="form-check-input" id="is_perishable" name="is_perishable" value="1" {{ old('is_perishable', $product->is_perishable) ? 'checked' : '' }} onchange="togglePerishableFields()">
-        <label class="form-check-label" for="is_perishable">Es perecedero</label>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label>Precio</label>
+            <input type="number" name="price" step="0.01" class="form-control" value="{{ old('price', $product->price) }}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label>Precio de costo</label>
+            <input type="number" name="cost_price" step="0.01" class="form-control" value="{{ old('cost_price', $product->cost_price) }}" required>
+        </div>
     </div>
-    <div class="mb-3">
-        <label>SKU</label>
-        <input type="text" name="sku" class="form-control" value="{{ old('sku', $product->sku) }}">
+    <div class="row">
+        <div class="col-md-6 mb-3" id="incomingQuantityGroup">
+            <label>Cantidad entrante</label>
+            <input type="number" name="incoming_quantity" step="1" min="0" class="form-control" value="{{ old('incoming_quantity', $product->incoming_quantity) }}">
+        </div>
+        <div class="col-md-6 mb-3" id="expirationDateGroup">
+            <label>Fecha de vencimiento</label>
+            <input type="date" name="expiration_date" class="form-control" value="{{ old('expiration_date', optional($product->expiration_date)->format('Y-m-d')) }}">
+        </div>
     </div>
-    <div class="mb-3">
-        <label>Código de barras</label>
-        <input type="text" name="barcode" class="form-control" value="{{ old('barcode', $product->barcode) }}">
-    </div>
-    <div class="mb-3">
-        <label>Precio</label>
-        <input type="number" name="price" step="0.01" class="form-control" value="{{ old('price', $product->price) }}" required>
-    </div>
-    <div class="mb-3">
-        <label>Precio de costo</label>
-        <input type="number" name="cost_price" step="0.01" class="form-control" value="{{ old('cost_price', $product->cost_price) }}" required>
-    </div>
-    <div class="mb-3" id="incomingQuantityGroup">
-        <label>Cantidad entrante</label>
-        <input type="number" name="incoming_quantity" step="1" min="0" class="form-control" value="{{ old('incoming_quantity', $product->incoming_quantity) }}">
-    </div>
-    <div class="mb-3" id="supplierGroup">
-        <label>Proveedor</label>
-        <select name="supplier_id" class="form-control">
-            <option value="">Seleccione un proveedor</option>
-            @foreach($suppliers as $supplier)
-                <option value="{{ $supplier->id }}" {{ (string) old('supplier_id', $product->supplier_id) === (string) $supplier->id ? 'selected' : '' }}>
-                    {{ $supplier->name }}
-                </option>
-            @endforeach
-        </select>
-    </div>
-    <div class="mb-3" id="expirationDateGroup">
-        <label>Fecha de vencimiento</label>
-        <input type="date" name="expiration_date" class="form-control" value="{{ old('expiration_date', optional($product->expiration_date)->format('Y-m-d')) }}">
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="form-check mt-md-4 pt-md-2">
+                <input type="checkbox" class="form-check-input" id="is_service" name="is_service" value="1" {{ old('is_service', $product->is_service) ? 'checked' : '' }} onchange="toggleServiceFields()">
+                <label class="form-check-label" for="is_service">Es servicio</label>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="form-check mt-md-4 pt-md-2">
+                <input type="checkbox" class="form-check-input" id="is_perishable" name="is_perishable" value="1" {{ old('is_perishable', $product->is_perishable) ? 'checked' : '' }} onchange="togglePerishableFields()">
+                <label class="form-check-label" for="is_perishable">Es perecedero</label>
+            </div>
+        </div>
     </div>
     <div class="mb-3">
         <label>

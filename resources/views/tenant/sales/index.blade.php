@@ -74,7 +74,7 @@
     </div>
 </div>
 
-<div class="table-responsive">
+<div class="d-none d-md-block table-responsive">
     <table class="table table-striped align-middle">
         <thead>
             <tr>
@@ -131,6 +131,54 @@
             @endforelse
         </tbody>
     </table>
+</div>
+
+<div class="d-md-none">
+    @forelse($sales as $sale)
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                    <h5 class="card-title mb-1">Venta #{{ $sale->id }}</h5>
+                    <small class="text-muted">{{ optional($sale->sale_date)->format('d/m/Y h:i A') }}</small>
+                </div>
+                @if($sale->invoice_mode === 'fel')
+                    <span class="badge bg-info">FEL</span>
+                @else
+                    <span class="badge bg-secondary">Local</span>
+                @endif
+            </div>
+            <p class="mb-1"><strong>Cliente:</strong> {{ $sale->customer?->name ?: 'Consumidor Final' }}</p>
+            <p class="mb-1"><strong>Total:</strong> Q {{ number_format($sale->total, 2) }}</p>
+            <p class="mb-3"><strong>Estado FEL:</strong>
+                @if($sale->electronicDocuments->count())
+                    @php $doc = $sale->electronicDocuments->first() @endphp
+                    @switch($doc->status)
+                        @case('certified')
+                            <span class="badge bg-success">Certificado</span>
+                            @break
+                        @case('pending')
+                            <span class="badge bg-warning">Pendiente</span>
+                            @break
+                        @case('failed')
+                            <span class="badge bg-danger">Fallido</span>
+                            @break
+                    @endswitch
+                @else
+                    <span class="text-muted">-</span>
+                @endif
+            </p>
+            <div class="d-grid gap-2">
+                <a href="{{ route('sales.show', $sale) }}" class="btn btn-sm btn-info">Ver</a>
+                <a href="{{ route('sales.print', $sale) }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Imprimir</a>
+            </div>
+        </div>
+    </div>
+    @empty
+    <div class="card">
+        <div class="card-body text-center">No hay ventas</div>
+    </div>
+    @endforelse
 </div>
 
 {{ $sales->links() }}
