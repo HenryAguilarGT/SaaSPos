@@ -9,6 +9,58 @@
 </head>
 <body>
     @auth
+    @php
+        $tenantNavItems = [
+            [
+                'label' => 'Dashboard',
+                'href' => url('/dashboard'),
+                'active' => request()->is('dashboard'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v4h-7V4ZM4 13h4v7H4v-7Zm6 0h10v7H10v-7Z"/></svg>',
+            ],
+            [
+                'label' => 'Productos',
+                'href' => route('products.index'),
+                'active' => request()->routeIs('products.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 6v12l8 4 8-4V6l-8-4Zm0 2.2 5.6 2.8L12 9.8 6.4 7 12 4.2ZM6 8.6l5 2.5v8.3l-5-2.5V8.6Zm7 10.8v-8.3l5-2.5v8.3l-5 2.5Z"/></svg>',
+            ],
+            [
+                'label' => 'Recompras',
+                'href' => route('restocks.index'),
+                'active' => request()->routeIs('restocks.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2l4 4-4 4V7a5 5 0 1 0 4.9 6h2A7 7 0 1 1 12 5Z"/></svg>',
+            ],
+            [
+                'label' => 'Clientes',
+                'href' => route('customers.index'),
+                'active' => request()->routeIs('customers.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2-8 4.5V21h16v-2.5C20 16 16.4 14 12 14Z"/></svg>',
+            ],
+            [
+                'label' => 'Proveedores',
+                'href' => route('suppliers.index'),
+                'active' => request()->routeIs('suppliers.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18v-2H3v2Zm2-4h4v-6H5v6Zm5 0h4V7h-4v10Zm5 0h4V3h-4v14Z"/></svg>',
+            ],
+            [
+                'label' => 'Ventas',
+                'href' => route('sales.index'),
+                'active' => request()->routeIs('sales.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l1 4H6l1-4Zm-1 6h12v10H6V10Zm2 2v2h8v-2H8Zm0 4v2h5v-2H8Z"/></svg>',
+            ],
+            [
+                'label' => 'Config FEL',
+                'href' => route('fel-configs.index'),
+                'active' => request()->routeIs('fel-configs.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19.4 13 .9-1.5-1.7-3-.9.2a6.8 6.8 0 0 0-1.4-.8L16 7h-4l-.3 1a6.8 6.8 0 0 0-1.4.8l-.9-.2-1.7 3 .9 1.5a7.5 7.5 0 0 0 0 1.8l-.9 1.5 1.7 3 .9-.2c.4.3.9.6 1.4.8l.3 1h4l.3-1c.5-.2 1-.5 1.4-.8l.9.2 1.7-3-.9-1.5a7.5 7.5 0 0 0 0-1.8ZM14 15.5A2.5 2.5 0 1 1 14 10.5a2.5 2.5 0 0 1 0 5Z"/></svg>',
+            ],
+            [
+                'label' => 'Empresa',
+                'href' => route('company-settings.edit'),
+                'active' => request()->routeIs('company-settings.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-2H4v2Zm2-4h3V4H6v12Zm5 0h3V8h-3v8Zm5 0h3V11h-3v5Z"/></svg>',
+            ],
+        ];
+    @endphp
     <div class="mobile-topbar d-md-none px-3 py-3 d-flex align-items-center justify-content-between">
         <button class="btn btn-icon" type="button" onclick="toggleMobileMenu()" aria-label="Abrir menú">
             <span class="hamburger"></span>
@@ -34,14 +86,14 @@
                 @if(Auth::user()->isSuperadmin())
                 <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.tenants.*') ? 'active' : '' }}" href="{{ route('owner.tenants.index') }}">Tenants</a></li>
                 @else
-                <li class="nav-item"><a class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}" href="/dashboard">Dashboard</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">Productos</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('restocks.*') ? 'active' : '' }}" href="{{ route('restocks.index') }}">Recompras</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">Clientes</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">Proveedores</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('sales.*') ? 'active' : '' }}" href="{{ route('sales.index') }}">Ventas</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('fel-configs.*') ? 'active' : '' }}" href="{{ route('fel-configs.index') }}">Config FEL</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('company-settings.*') ? 'active' : '' }}" href="{{ route('company-settings.edit') }}">Empresa</a></li>
+                @foreach($tenantNavItems as $item)
+                <li class="nav-item">
+                    <a class="nav-link nav-link-with-icon {{ $item['active'] ? 'active' : '' }}" href="{{ $item['href'] }}">
+                        <span class="nav-icon">{!! $item['icon'] !!}</span>
+                        <span>{{ $item['label'] }}</span>
+                    </a>
+                </li>
+                @endforeach
                 @endif
             </ul>
             <hr class="border-light">
@@ -75,14 +127,14 @@
                     <small class="text-light">{{ Auth::user()->role }}</small>
                 </div>
                 <ul class="nav flex-column">
-                    <li class="nav-item"><a class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}" href="/dashboard">Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">Productos</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('restocks.*') ? 'active' : '' }}" href="{{ route('restocks.index') }}">Recompras</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}" href="{{ route('customers.index') }}">Clientes</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">Proveedores</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('sales.*') ? 'active' : '' }}" href="{{ route('sales.index') }}">Ventas</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('fel-configs.*') ? 'active' : '' }}" href="{{ route('fel-configs.index') }}">Config FEL</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('company-settings.*') ? 'active' : '' }}" href="{{ route('company-settings.edit') }}">Empresa</a></li>
+                    @foreach($tenantNavItems as $item)
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-with-icon {{ $item['active'] ? 'active' : '' }}" href="{{ $item['href'] }}">
+                            <span class="nav-icon">{!! $item['icon'] !!}</span>
+                            <span>{{ $item['label'] }}</span>
+                        </a>
+                    </li>
+                    @endforeach
                 </ul>
                 <hr class="border-light">
                 <form method="POST" action="{{ route('logout') }}">
