@@ -11,6 +11,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class SaleController extends Controller
 {
@@ -34,20 +36,125 @@ class SaleController extends Controller
     {
         $products = Product::where('tenant_id', Auth::user()->tenant_id)
             ->where('is_active', true)
+            ->orderBy('name')
             ->get();
 
         $customers = Customer::where('tenant_id', Auth::user()->tenant_id)
+            ->orderBy('name')
             ->get();
 
         return view('tenant.sales.create', compact('products', 'customers'));
     }
 
-    public function store(Request $request)
+    public function lookupCustomerByNit(Request $request)
     {
         $data = $request->validate([
-            'customer_id' => 'nullable|exists:customers,id',
+            'nit' => 'required|string|max:20',
+        ]);
+
+        $tenantId = Auth::user()->tenant_id;
+        $normalizedNit = $this->normalizeNit($data['nit']);
+
+        if ($normalizedNit === '' || strtoupper($normalizedNit) === 'CF') {
+            return response()->json([
+                'found' => false,
+                'valid' => false,
+                'message' => 'Ingresa un NIT válido para realizar la búsqueda.',
+            ], 422);
+        }
+
+        $customer = Customer::where('tenant_id', $tenantId)
+            ->whereRaw('UPPER(REPLACE(nit, "-", "")) = ?', [strtoupper($normalizedNit)])
+            ->first();
+
+        if ($customer) {
+            return response()->json([
+                'found' => true,
+                'valid' => true,
+                'source' => 'local',
+                'message' => 'Cliente encontrado en tu catálogo.',
+                'customer' => [
+                    'id' => $customer->id,
+                    'name' => $customer->name,
+                    'nit' => $customer->nit,
+                    'address' => $customer->address,
+                ],
+            ]);
+        }
+
+        $config = Auth::user()->tenant?->activeFelConfig()->first();
+
+        if (! $config) {
+            return response()->json([
+                'found' => false,
+                'valid' => false,
+                'source' => 'none',
+                'message' => 'No se encontró un cliente guardado y no hay configuración FEL activa para validar el NIT.',
+            ], 404);
+        }
+
+        try {
+            $result = $this->felService
+                ->setConfig($config)
+                ->validateNit($normalizedNit);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'found' => false,
+                'valid' => false,
+                'source' => 'fel',
+                'message' => 'No fue posible consultar el NIT en FEL: ' . $e->getMessage(),
+            ], 422);
+        }
+
+        if (! ($result['valid'] ?? false)) {
+            return response()->json([
+                'found' => false,
+                'valid' => false,
+                'source' => 'fel',
+                'message' => $result['message'] ?? 'No se pudo validar el NIT.',
+            ], 404);
+        }
+
+        $name = $this->extractCustomerNameFromLookup($result['data'] ?? '', $normalizedNit);
+
+        return response()->json([
+            'found' => false,
+            'valid' => true,
+            'source' => 'fel',
+            'message' => 'NIT válido. Puedes continuar con este cliente aunque aún no esté guardado.',
+            'customer' => [
+                'id' => null,
+                'name' => $name,
+                'nit' => strtoupper($normalizedNit),
+                'address' => null,
+            ],
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $sanitizedItems = collect($request->input('items', []))
+            ->filter(fn ($item) => filled($item['product_id'] ?? null))
+            ->values()
+            ->all();
+
+        $request->merge(['items' => $sanitizedItems]);
+
+        $data = $request->validate([
+            'customer_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('customers', 'id')->where(fn ($query) => $query->where('tenant_id', Auth::user()->tenant_id)),
+            ],
+            'customer_nit' => 'nullable|string|max:20',
+            'customer_name' => 'nullable|string|max:255',
+            'customer_address' => 'nullable|string|max:1000',
             'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.product_id' => [
+                'required',
+                'integer',
+                Rule::exists('products', 'id')->where(fn ($query) => $query->where('tenant_id', Auth::user()->tenant_id)),
+            ],
             'items.*.qty' => 'required|numeric|min:0.01',
         ]);
 
@@ -56,7 +163,7 @@ class SaleController extends Controller
         return DB::transaction(function () use ($data, $tenantId, $request) {
             $items = $data['items'];
             $invoiceMode = $request->input('invoice_mode', 'local_only');
-            $customerId = $data['customer_id'] ?? null;
+            $customerId = $this->resolveCustomerId($data, $tenantId);
 
             $subtotal = 0;
             $saleItems = [];
@@ -215,5 +322,60 @@ class SaleController extends Controller
         }
 
         return [$query, $filters];
+    }
+
+    protected function resolveCustomerId(array $data, int $tenantId): ?int
+    {
+        if (! empty($data['customer_id'])) {
+            return (int) $data['customer_id'];
+        }
+
+        $normalizedNit = $this->normalizeNit($data['customer_nit'] ?? null);
+        if ($normalizedNit === '' || strtoupper($normalizedNit) === 'CF') {
+            return null;
+        }
+
+        $customer = Customer::where('tenant_id', $tenantId)
+            ->whereRaw('UPPER(REPLACE(nit, "-", "")) = ?', [strtoupper($normalizedNit)])
+            ->first();
+
+        if ($customer) {
+            return $customer->id;
+        }
+
+        $name = trim((string) ($data['customer_name'] ?? ''));
+        if ($name === '') {
+            $name = 'Cliente ' . strtoupper($normalizedNit);
+        }
+
+        $customer = Customer::create([
+            'tenant_id' => $tenantId,
+            'name' => Str::limit($name, 255, ''),
+            'nit' => strtoupper($normalizedNit),
+            'address' => $data['customer_address'] ?? null,
+        ]);
+
+        return $customer->id;
+    }
+
+    protected function normalizeNit(?string $nit): string
+    {
+        return preg_replace('/[^0-9A-Za-z]/', '', (string) $nit);
+    }
+
+    protected function extractCustomerNameFromLookup(string $payload, string $nit): string
+    {
+        $clean = strip_tags(html_entity_decode($payload, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $clean = preg_replace('/\r\n|\r|\n+/', "\n", $clean);
+        $clean = preg_replace('/[ \t]{2,}/', ' ', $clean);
+        $clean = trim((string) $clean);
+
+        if ($clean === '') {
+            return 'Cliente ' . strtoupper($nit);
+        }
+
+        $firstLine = trim(strtok($clean, "\n")) ?: $clean;
+
+        return Str::limit($firstLine, 255, '');
     }
 }

@@ -43,6 +43,7 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('customers', CustomerController::class);
         Route::resource('suppliers', SupplierController::class)->except(['show']);
         Route::get('sales/print-list', [SaleController::class, 'printIndex'])->name('sales.print-index');
+        Route::get('sales/customer-lookup', [SaleController::class, 'lookupCustomerByNit'])->name('sales.customer-lookup');
         Route::get('sales/{sale}/print', [SaleController::class, 'print'])->name('sales.print');
         Route::resource('sales', SaleController::class);
         Route::resource('fel-configs', FelConfigController::class);
