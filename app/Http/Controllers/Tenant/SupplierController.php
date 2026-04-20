@@ -8,13 +8,29 @@ use Illuminate\Http\Request;
 
 class SupplierController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $suppliers = Supplier::where('tenant_id', auth()->user()->tenant_id)
-            ->orderBy('name')
-            ->paginate(20);
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:255',
+        ]);
 
-        return view('tenant.suppliers.index', compact('suppliers'));
+        $search = trim((string) ($filters['search'] ?? ''));
+
+        $suppliers = Supplier::where('tenant_id', auth()->user()->tenant_id)
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->where('name', 'like', "%{$search}%")
+                        ->orWhere('contact_name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%")
+                        ->orWhere('nit', 'like', "%{$search}%")
+                        ->orWhere('address', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('name')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('tenant.suppliers.index', compact('suppliers', 'search'));
     }
 
     public function create()

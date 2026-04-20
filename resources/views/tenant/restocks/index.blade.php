@@ -6,6 +6,65 @@
     <a href="{{ route('restocks.create') }}" class="btn btn-primary">Nueva Recompra</a>
 </div>
 
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ route('restocks.index') }}" class="row g-3 align-items-end">
+            <div class="col-12 col-md-3">
+                <label for="day" class="form-label">Día</label>
+                <input
+                    type="number"
+                    min="1"
+                    max="31"
+                    name="day"
+                    id="day"
+                    class="form-control"
+                    value="{{ $day }}"
+                    placeholder="Ej. 19"
+                >
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="date" class="form-label">Fecha</label>
+                <input
+                    type="date"
+                    name="date"
+                    id="date"
+                    class="form-control"
+                    value="{{ $date }}"
+                >
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="month" class="form-label">Mes</label>
+                <input
+                    type="month"
+                    name="month"
+                    id="month"
+                    class="form-control"
+                    value="{{ $month }}"
+                >
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Filtrar</button>
+            </div>
+        </form>
+
+        @if($day || $date || $month)
+            <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-muted small">Filtros activos:</span>
+                @if($day)
+                    <span class="badge bg-light text-dark border">Día: {{ $day }}</span>
+                @endif
+                @if($date)
+                    <span class="badge bg-light text-dark border">Fecha: {{ \Illuminate\Support\Carbon::parse($date)->format('d/m/Y') }}</span>
+                @endif
+                @if($month)
+                    <span class="badge bg-light text-dark border">Mes: {{ \Illuminate\Support\Carbon::createFromFormat('Y-m', $month)->translatedFormat('F Y') }}</span>
+                @endif
+                <a href="{{ route('restocks.index') }}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+            </div>
+        @endif
+    </div>
+</div>
+
 <div class="d-none d-md-block">
     <table class="table table-striped">
         <thead>

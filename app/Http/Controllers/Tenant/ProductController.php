@@ -11,14 +11,36 @@ use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:255',
+            'expiration_date' => 'nullable|date',
+        ]);
+
+        $search = trim((string) ($filters['search'] ?? ''));
+        $expirationDate = $filters['expiration_date'] ?? null;
+
         $products = Product::where('tenant_id', auth()->user()->tenant_id)
             ->with('supplier')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->where('name', 'like', "%{$search}%")
+                        ->orWhere('sku', 'like', "%{$search}%")
+                        ->orWhere('barcode', 'like', "%{$search}%")
+                        ->orWhereHas('supplier', function ($supplierQuery) use ($search) {
+                            $supplierQuery->where('name', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->when($expirationDate, function ($query) use ($expirationDate) {
+                $query->whereDate('expiration_date', $expirationDate);
+            })
             ->orderByDesc('created_at')
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
-        return view('tenant.products.index', compact('products'));
+        return view('tenant.products.index', compact('products', 'search', 'expirationDate'));
     }
 
     public function create()

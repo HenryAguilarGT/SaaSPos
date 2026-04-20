@@ -8,13 +8,27 @@ use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $customers = Customer::where('tenant_id', auth()->user()->tenant_id)
-            ->orderByDesc('created_at')
-            ->paginate(20);
+        $filters = $request->validate([
+            'search' => 'nullable|string|max:255',
+        ]);
 
-        return view('tenant.customers.index', compact('customers'));
+        $search = trim((string) ($filters['search'] ?? ''));
+
+        $customers = Customer::where('tenant_id', auth()->user()->tenant_id)
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->where('name', 'like', "%{$search}%")
+                        ->orWhere('nit', 'like', "%{$search}%")
+                        ->orWhere('address', 'like', "%{$search}%");
+                });
+            })
+            ->orderByDesc('created_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('tenant.customers.index', compact('customers', 'search'));
     }
 
     public function create()

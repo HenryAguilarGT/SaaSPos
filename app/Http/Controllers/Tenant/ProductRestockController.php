@@ -7,21 +7,45 @@ use App\Models\Product;
 use App\Models\ProductRestock;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ProductRestockController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'day' => 'nullable|integer|min:1|max:31',
+            'date' => 'nullable|date',
+            'month' => ['nullable', 'regex:/^\d{4}\-\d{2}$/'],
+        ]);
+
+        $day = $filters['day'] ?? null;
+        $date = $filters['date'] ?? null;
+        $month = $filters['month'] ?? null;
+
         $restocks = ProductRestock::where('tenant_id', Auth::user()->tenant_id)
             ->with(['product', 'supplier', 'user'])
+            ->when($day, function ($query) use ($day) {
+                $query->whereDay('restocked_at', $day);
+            })
+            ->when($date, function ($query) use ($date) {
+                $query->whereDate('restocked_at', $date);
+            })
+            ->when($month, function ($query) use ($month) {
+                $monthDate = Carbon::createFromFormat('Y-m', $month);
+
+                $query->whereYear('restocked_at', $monthDate->year)
+                    ->whereMonth('restocked_at', $monthDate->month);
+            })
             ->orderByDesc('restocked_at')
             ->orderByDesc('id')
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
-        return view('tenant.restocks.index', compact('restocks'));
+        return view('tenant.restocks.index', compact('restocks', 'day', 'date', 'month'));
     }
 
     public function create(Request $request)

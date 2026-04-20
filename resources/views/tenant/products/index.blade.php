@@ -9,6 +9,50 @@
     </div>
 </div>
 
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ route('products.index') }}" class="row g-3 align-items-end">
+            <div class="col-12 col-md-6">
+                <label for="search" class="form-label">Buscar producto</label>
+                <input
+                    type="text"
+                    name="search"
+                    id="search"
+                    class="form-control"
+                    value="{{ $search }}"
+                    placeholder="Nombre, SKU, código de barras o proveedor"
+                >
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="expiration_date" class="form-label">Fecha de vencimiento</label>
+                <input
+                    type="date"
+                    name="expiration_date"
+                    id="expiration_date"
+                    class="form-control"
+                    value="{{ $expirationDate }}"
+                >
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Filtrar</button>
+            </div>
+        </form>
+
+        @if($search || $expirationDate)
+            <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-muted small">Filtros activos:</span>
+                @if($search)
+                    <span class="badge bg-light text-dark border">Búsqueda: {{ $search }}</span>
+                @endif
+                @if($expirationDate)
+                    <span class="badge bg-light text-dark border">Vence: {{ \Illuminate\Support\Carbon::parse($expirationDate)->format('d/m/Y') }}</span>
+                @endif
+                <a href="{{ route('products.index') }}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+            </div>
+        @endif
+    </div>
+</div>
+
 <div class="d-none d-md-block">
     <table class="table table-striped">
         <thead>

@@ -6,6 +6,35 @@
     <a href="{{ route('customers.create') }}" class="btn btn-primary">Nuevo Cliente</a>
 </div>
 
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ route('customers.index') }}" class="row g-3 align-items-end">
+            <div class="col-12 col-md-10">
+                <label for="search" class="form-label">Buscar cliente</label>
+                <input
+                    type="text"
+                    name="search"
+                    id="search"
+                    class="form-control"
+                    value="{{ $search }}"
+                    placeholder="Nombre, NIT o dirección"
+                >
+            </div>
+            <div class="col-12 col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Buscar</button>
+            </div>
+        </form>
+
+        @if($search)
+            <div class="mt-3 d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-muted small">Búsqueda activa:</span>
+                <span class="badge bg-light text-dark border">{{ $search }}</span>
+                <a href="{{ route('customers.index') }}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+            </div>
+        @endif
+    </div>
+</div>
+
 <div class="d-none d-md-block">
     <table class="table table-striped">
         <thead>
