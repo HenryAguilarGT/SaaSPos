@@ -18,7 +18,7 @@ return new class extends Migration
             $table->text('response_raw')->nullable();
             $table->string('uuid', 100)->nullable();
             $table->string('series', 20)->nullable();
-            $table->integer('number')->nullable();
+            $table->unsignedBigInteger('number')->nullable();
             $table->timestamp('certified_at')->nullable();
             $table->enum('status', ['pending', 'certified', 'failed'])->default('pending');
             $table->string('error_code', 10)->nullable();

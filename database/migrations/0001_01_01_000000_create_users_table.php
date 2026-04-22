@@ -18,7 +18,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->enum('role', ['superadmin', 'tenant_admin', 'staff'])->default('staff');
-            $table->foreignId('tenant_id')->nullable()->constrained()->onDelete('set null');
+            $table->foreignId('tenant_id')->nullable()->index();
             $table->rememberToken();
             $table->timestamps();
         });
