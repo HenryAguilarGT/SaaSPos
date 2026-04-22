@@ -13,6 +13,9 @@
     <div class="card-body">
         <h2 class="card-title">{{ $product->name }}</h2>
         <p class="card-text"><strong>SKU:</strong> {{ $product->sku ?? 'N/A' }}</p>
+        <p class="card-text"><strong>Marca:</strong> {{ $product->brand?->name ?? 'N/A' }}</p>
+        <p class="card-text"><strong>Categoría:</strong> {{ $product->category?->name ?? 'N/A' }}</p>
+        <p class="card-text"><strong>Presentación:</strong> {{ $product->presentation?->name ?? 'N/A' }}</p>
         <p class="card-text"><strong>Existencia:</strong> {{ $product->incoming_quantity }}</p>
         <p class="card-text"><strong>Proveedor:</strong> {{ $product->supplier?->name ?? 'N/A' }}</p>
         <p class="card-text"><strong>Precio:</strong> Q {{ number_format($product->price, 2) }}</p>

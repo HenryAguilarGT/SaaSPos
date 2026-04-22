@@ -47,6 +47,21 @@ class Tenant extends Model
         return $this->hasMany(Supplier::class);
     }
 
+    public function brands(): HasMany
+    {
+        return $this->hasMany(Brand::class);
+    }
+
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    public function presentations(): HasMany
+    {
+        return $this->hasMany(Presentation::class);
+    }
+
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);

@@ -32,6 +32,41 @@
         </div>
     </div>
     <div class="row">
+        <div class="col-md-4 mb-3">
+            <label>Marca</label>
+            <select name="brand_id" class="form-control">
+                <option value="">Seleccione una marca</option>
+                @foreach($brands as $brand)
+                    <option value="{{ $brand->id }}" {{ (string) old('brand_id') === (string) $brand->id ? 'selected' : '' }}>
+                        {{ $brand->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label>Categoría</label>
+            <select name="category_id" class="form-control">
+                <option value="">Seleccione una categoría</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->id }}" {{ (string) old('category_id') === (string) $category->id ? 'selected' : '' }}>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label>Presentación</label>
+            <select name="presentation_id" class="form-control">
+                <option value="">Seleccione una presentación</option>
+                @foreach($presentations as $presentation)
+                    <option value="{{ $presentation->id }}" {{ (string) old('presentation_id') === (string) $presentation->id ? 'selected' : '' }}>
+                        {{ $presentation->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+    <div class="row">
         <div class="col-md-6 mb-3">
             <label>Precio</label>
             <input type="number" name="price" step="0.01" class="form-control" value="{{ old('price') }}" required>

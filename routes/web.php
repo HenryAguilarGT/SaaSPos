@@ -3,9 +3,12 @@
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Owner\TenantController;
 use App\Http\Controllers\SupportController;
+use App\Http\Controllers\Tenant\BrandController;
+use App\Http\Controllers\Tenant\CategoryController;
 use App\Http\Controllers\Tenant\CompanySettingsController;
 use App\Http\Controllers\Tenant\CustomerController;
 use App\Http\Controllers\Tenant\FelConfigController;
+use App\Http\Controllers\Tenant\PresentationController;
 use App\Http\Controllers\Tenant\ProductController;
 use App\Http\Controllers\Tenant\ProductRestockController;
 use App\Http\Controllers\Tenant\SaleController;
@@ -39,6 +42,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware(['tenant'])->group(function () {
         Route::resource('products', ProductController::class);
+        Route::resource('brands', BrandController::class)->except(['show']);
+        Route::resource('categories', CategoryController::class)->except(['show']);
+        Route::resource('presentations', PresentationController::class)->except(['show']);
         Route::resource('restocks', ProductRestockController::class)->only(['index', 'create', 'store']);
         Route::resource('customers', CustomerController::class);
         Route::resource('suppliers', SupplierController::class)->except(['show']);

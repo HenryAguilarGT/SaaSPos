@@ -42,6 +42,24 @@
                 'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18v-2H3v2Zm2-4h4v-6H5v6Zm5 0h4V7h-4v10Zm5 0h4V3h-4v14Z"/></svg>',
             ],
             [
+                'label' => 'Marcas',
+                'href' => route('brands.index'),
+                'active' => request()->routeIs('brands.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h8l6 6-8 8-6-6V4Zm4 3a1.5 1.5 0 1 0 0 3A1.5 1.5 0 0 0 9 7Z"/></svg>',
+            ],
+            [
+                'label' => 'Categorías',
+                'href' => route('categories.index'),
+                'active' => request()->routeIs('categories.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4V5Zm9 0h7v4h-7V5ZM4 13h7v6H4v-6Zm9-2h7v8h-7v-8Z"/></svg>',
+            ],
+            [
+                'label' => 'Presentaciones',
+                'href' => route('presentations.index'),
+                'active' => request()->routeIs('presentations.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l1 4v14H6V7l1-4Zm2 2-.5 2h7L15 5H9Zm0 5v8h6v-8H9Z"/></svg>',
+            ],
+            [
                 'label' => 'Ventas',
                 'href' => route('sales.index'),
                 'active' => request()->routeIs('sales.*'),

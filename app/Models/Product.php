@@ -11,6 +11,9 @@ class Product extends Model
     protected $fillable = [
         'tenant_id',
         'supplier_id',
+        'brand_id',
+        'category_id',
+        'presentation_id',
         'name',
         'sku',
         'barcode',
@@ -41,6 +44,21 @@ class Product extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function presentation(): BelongsTo
+    {
+        return $this->belongsTo(Presentation::class);
     }
 
     public function saleItems(): HasMany

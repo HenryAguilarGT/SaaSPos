@@ -20,7 +20,7 @@
                     id="search"
                     class="form-control"
                     value="{{ $search }}"
-                    placeholder="Nombre, SKU, código de barras o proveedor"
+                    placeholder="Nombre, SKU, código de barras, proveedor o catálogo"
                 >
             </div>
             <div class="col-12 col-md-4">
@@ -59,6 +59,9 @@
             <tr>
                 <th>Nombre</th>
                 <th>SKU</th>
+                <th>Marca</th>
+                <th>Categoría</th>
+                <th>Presentación</th>
                 <th>Proveedor</th>
                 <th>Código de barras</th>
                 <th>Precio</th>
@@ -73,6 +76,9 @@
             <tr>
                 <td>{{ $product->name }}</td>
                 <td><code>{{ $product->sku }}</code></td>
+                <td>{{ $product->brand?->name ?? 'N/A' }}</td>
+                <td>{{ $product->category?->name ?? 'N/A' }}</td>
+                <td>{{ $product->presentation?->name ?? 'N/A' }}</td>
                 <td>{{ $product->supplier?->name ?? 'N/A' }}</td>
                 <td><code>{{ $product->barcode }}</code></td>
                 <td>Q {{ number_format($product->price, 2) }}</td>
@@ -97,7 +103,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="9" class="text-center">No hay productos</td></tr>
+            <tr><td colspan="12" class="text-center">No hay productos</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -118,6 +124,9 @@
                     <span class="badge bg-secondary">Inactivo</span>
                 @endif
             </div>
+            <p class="mb-1"><strong>Marca:</strong> {{ $product->brand?->name ?? 'N/A' }}</p>
+            <p class="mb-1"><strong>Categoría:</strong> {{ $product->category?->name ?? 'N/A' }}</p>
+            <p class="mb-1"><strong>Presentación:</strong> {{ $product->presentation?->name ?? 'N/A' }}</p>
             <p class="mb-1"><strong>Proveedor:</strong> {{ $product->supplier?->name ?? 'N/A' }}</p>
             <p class="mb-1"><strong>Código:</strong> {{ $product->barcode ?: 'N/A' }}</p>
             <p class="mb-1"><strong>Precio:</strong> Q {{ number_format($product->price, 2) }}</p>
