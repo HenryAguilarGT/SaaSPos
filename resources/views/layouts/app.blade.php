@@ -18,16 +18,45 @@
                 'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v4h-7V4ZM4 13h4v7H4v-7Zm6 0h10v7H10v-7Z"/></svg>',
             ],
             [
-                'label' => 'Productos',
-                'href' => route('products.index'),
-                'active' => request()->routeIs('products.*'),
-                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 6v12l8 4 8-4V6l-8-4Zm0 2.2 5.6 2.8L12 9.8 6.4 7 12 4.2ZM6 8.6l5 2.5v8.3l-5-2.5V8.6Zm7 10.8v-8.3l5-2.5v8.3l-5 2.5Z"/></svg>',
-            ],
-            [
-                'label' => 'Recompras',
-                'href' => route('restocks.index'),
-                'active' => request()->routeIs('restocks.*'),
-                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2l4 4-4 4V7a5 5 0 1 0 4.9 6h2A7 7 0 1 1 12 5Z"/></svg>',
+                'label' => 'Almacen',
+                'active' => request()->routeIs('products.*')
+                    || request()->routeIs('restocks.*')
+                    || request()->routeIs('brands.*')
+                    || request()->routeIs('categories.*')
+                    || request()->routeIs('presentations.*'),
+                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Zm9-2.3L6.8 7.8 12 10.4l5.2-2.6L12 5.2Zm-6 4.2v5.9l5 2.5v-5.9l-5-2.5Zm7 8.4 5-2.5V9.4l-5 2.5v5.9Z"/></svg>',
+                'children' => [
+                    [
+                        'label' => 'Marcas',
+                        'href' => route('brands.index'),
+                        'active' => request()->routeIs('brands.*'),
+                        'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h8l6 6-8 8-6-6V4Zm4 3a1.5 1.5 0 1 0 0 3A1.5 1.5 0 0 0 9 7Z"/></svg>',
+                    ],
+                    [
+                        'label' => 'Categorías',
+                        'href' => route('categories.index'),
+                        'active' => request()->routeIs('categories.*'),
+                        'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4V5Zm9 0h7v4h-7V5ZM4 13h7v6H4v-6Zm9-2h7v8h-7v-8Z"/></svg>',
+                    ],
+                    [
+                        'label' => 'Presentaciones',
+                        'href' => route('presentations.index'),
+                        'active' => request()->routeIs('presentations.*'),
+                        'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l1 4v14H6V7l1-4Zm2 2-.5 2h7L15 5H9Zm0 5v8h6v-8H9Z"/></svg>',
+                    ],
+                     [
+                        'label' => 'Productos',
+                        'href' => route('products.index'),
+                        'active' => request()->routeIs('products.*'),
+                        'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 6v12l8 4 8-4V6l-8-4Zm0 2.2 5.6 2.8L12 9.8 6.4 7 12 4.2ZM6 8.6l5 2.5v8.3l-5-2.5V8.6Zm7 10.8v-8.3l5-2.5v8.3l-5 2.5Z"/></svg>',
+                    ],
+                    [
+                        'label' => 'Recompras',
+                        'href' => route('restocks.index'),
+                        'active' => request()->routeIs('restocks.*'),
+                        'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2l4 4-4 4V7a5 5 0 1 0 4.9 6h2A7 7 0 1 1 12 5Z"/></svg>',
+                    ],
+                ],
             ],
             [
                 'label' => 'Clientes',
@@ -40,24 +69,6 @@
                 'href' => route('suppliers.index'),
                 'active' => request()->routeIs('suppliers.*'),
                 'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18v-2H3v2Zm2-4h4v-6H5v6Zm5 0h4V7h-4v10Zm5 0h4V3h-4v14Z"/></svg>',
-            ],
-            [
-                'label' => 'Marcas',
-                'href' => route('brands.index'),
-                'active' => request()->routeIs('brands.*'),
-                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h8l6 6-8 8-6-6V4Zm4 3a1.5 1.5 0 1 0 0 3A1.5 1.5 0 0 0 9 7Z"/></svg>',
-            ],
-            [
-                'label' => 'Categorías',
-                'href' => route('categories.index'),
-                'active' => request()->routeIs('categories.*'),
-                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4V5Zm9 0h7v4h-7V5ZM4 13h7v6H4v-6Zm9-2h7v8h-7v-8Z"/></svg>',
-            ],
-            [
-                'label' => 'Presentaciones',
-                'href' => route('presentations.index'),
-                'active' => request()->routeIs('presentations.*'),
-                'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l1 4v14H6V7l1-4Zm2 2-.5 2h7L15 5H9Zm0 5v8h6v-8H9Z"/></svg>',
             ],
             [
                 'label' => 'Ventas',
@@ -106,10 +117,30 @@
                 @else
                 @foreach($tenantNavItems as $item)
                 <li class="nav-item">
+                    @if(isset($item['children']))
+                    <details class="nav-group" {{ $item['active'] ? 'open' : '' }}>
+                        <summary class="nav-link nav-link-with-icon nav-group-toggle {{ $item['active'] ? 'active' : '' }}">
+                            <span class="nav-icon">{!! $item['icon'] !!}</span>
+                            <span>{{ $item['label'] }}</span>
+                            <span class="nav-group-caret" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                            </span>
+                        </summary>
+                        <div class="nav-group-menu">
+                            @foreach($item['children'] as $child)
+                            <a class="nav-link nav-link-with-icon nav-group-link {{ $child['active'] ? 'active' : '' }}" href="{{ $child['href'] }}">
+                                <span class="nav-icon">{!! $child['icon'] !!}</span>
+                                <span>{{ $child['label'] }}</span>
+                            </a>
+                            @endforeach
+                        </div>
+                    </details>
+                    @else
                     <a class="nav-link nav-link-with-icon {{ $item['active'] ? 'active' : '' }}" href="{{ $item['href'] }}">
                         <span class="nav-icon">{!! $item['icon'] !!}</span>
                         <span>{{ $item['label'] }}</span>
                     </a>
+                    @endif
                 </li>
                 @endforeach
                 @endif
@@ -147,10 +178,30 @@
                 <ul class="nav flex-column">
                     @foreach($tenantNavItems as $item)
                     <li class="nav-item">
+                        @if(isset($item['children']))
+                        <details class="nav-group" {{ $item['active'] ? 'open' : '' }}>
+                            <summary class="nav-link nav-link-with-icon nav-group-toggle {{ $item['active'] ? 'active' : '' }}">
+                                <span class="nav-icon">{!! $item['icon'] !!}</span>
+                                <span>{{ $item['label'] }}</span>
+                                <span class="nav-group-caret" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+                                </span>
+                            </summary>
+                            <div class="nav-group-menu">
+                                @foreach($item['children'] as $child)
+                                <a class="nav-link nav-link-with-icon nav-group-link {{ $child['active'] ? 'active' : '' }}" href="{{ $child['href'] }}">
+                                    <span class="nav-icon">{!! $child['icon'] !!}</span>
+                                    <span>{{ $child['label'] }}</span>
+                                </a>
+                                @endforeach
+                            </div>
+                        </details>
+                        @else
                         <a class="nav-link nav-link-with-icon {{ $item['active'] ? 'active' : '' }}" href="{{ $item['href'] }}">
                             <span class="nav-icon">{!! $item['icon'] !!}</span>
                             <span>{{ $item['label'] }}</span>
                         </a>
+                        @endif
                     </li>
                     @endforeach
                 </ul>
