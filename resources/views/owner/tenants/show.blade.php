@@ -37,7 +37,8 @@
         <div class="card mb-4">
             <div class="card-header">Estadísticas</div>
             <div class="card-body">
-                <p><strong>Usuarios:</strong> {{ $tenant->users->count() }}</p>
+                <p><strong>Usuarios activos:</strong> {{ $activeUsersCount }}</p>
+                <p><strong>Usuarios inactivos:</strong> {{ $inactiveUsersCount }}</p>
                 <p><strong>Productos:</strong> {{ $tenant->products->count() }}</p>
                 <p><strong>Clientes:</strong> {{ $tenant->customers->count() }}</p>
                 <p><strong>Ventas:</strong> {{ $tenant->sales->count() }}</p>
@@ -69,17 +70,44 @@
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
         <span>Usuarios</span>
-        <a href="{{ route('owner.tenants.users.create', $tenant) }}" class="btn btn-sm btn-primary">Agregar Usuario</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('owner.tenants.users', $tenant) }}" class="btn btn-sm btn-outline-secondary">Ver todos</a>
+            <a href="{{ route('owner.tenants.users.create', $tenant) }}" class="btn btn-sm btn-primary">Agregar Usuario</a>
+        </div>
     </div>
     <div class="card-body">
         @if($tenant->users->count())
             <table class="table table-sm">
-                <tr><th>Nombre</th><th>Email</th><th>Rol</th></tr>
+                <tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th class="text-end">Acciones</th></tr>
                 @foreach($tenant->users as $user)
                 <tr>
                     <td>{{ $user->name }}</td>
                     <td>{{ $user->email }}</td>
                     <td>{{ $user->role }}</td>
+                    <td>
+                        @if($user->trashed())
+                            <span class="badge bg-secondary">Inactivo</span>
+                        @else
+                            <span class="badge bg-success">Activo</span>
+                        @endif
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2 flex-wrap justify-content-end">
+                            <a href="{{ route('owner.tenants.users.edit', [$tenant, $user->id]) }}" class="btn btn-sm btn-warning">Editar</a>
+                            @if($user->trashed())
+                                <form method="POST" action="{{ route('owner.tenants.users.restore', [$tenant, $user->id]) }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-success">Reactivar</button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('owner.tenants.users.deactivate', [$tenant, $user->id]) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Desactivar este usuario?')">Desactivar</button>
+                                </form>
+                            @endif
+                        </div>
+                    </td>
                 </tr>
                 @endforeach
             </table>

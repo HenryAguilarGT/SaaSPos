@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -49,9 +50,18 @@ class TenantController extends Controller
 
     public function show(Tenant $tenant)
     {
-        $tenant->load(['users', 'felConfig', 'products', 'customers', 'sales']);
+        $tenant->load([
+            'users' => fn ($query) => $query->withTrashed()->orderByRaw('deleted_at IS NULL DESC')->orderBy('name'),
+            'felConfig',
+            'products',
+            'customers',
+            'sales',
+        ]);
 
-        return view('owner.tenants.show', compact('tenant'));
+        $activeUsersCount = $tenant->users()->count();
+        $inactiveUsersCount = $tenant->users()->onlyTrashed()->count();
+
+        return view('owner.tenants.show', compact('tenant', 'activeUsersCount', 'inactiveUsersCount'));
     }
 
     public function edit(Tenant $tenant)
@@ -104,7 +114,11 @@ class TenantController extends Controller
 
     public function users(Tenant $tenant)
     {
-        $users = $tenant->users()->paginate(20);
+        $users = $tenant->users()
+            ->withTrashed()
+            ->orderByRaw('deleted_at IS NULL DESC')
+            ->orderBy('name')
+            ->paginate(20);
 
         return view('owner.tenants.users', compact('tenant', 'users'));
     }
@@ -131,6 +145,79 @@ class TenantController extends Controller
             ->with('success', 'Usuario creado');
     }
 
+    public function editUser(Tenant $tenant, int $user)
+    {
+        $user = $this->findTenantUser($tenant, $user);
+
+        return view('owner.tenants.edit-user', compact('tenant', 'user'));
+    }
+
+    public function updateUser(Request $request, Tenant $tenant, int $user)
+    {
+        $user = $this->findTenantUser($tenant, $user);
+
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'role' => ['required', Rule::in(['tenant_admin', 'staff'])],
+            'password' => 'nullable|string|min:8|confirmed',
+        ]);
+
+        $payload = [
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'role' => $data['role'],
+        ];
+
+        if (! empty($data['password'])) {
+            $payload['password'] = Hash::make($data['password']);
+        }
+
+        $user->update($payload);
+
+        return redirect()->route('owner.tenants.show', $tenant)
+            ->with('success', 'Usuario actualizado.');
+    }
+
+    public function deactivateUser(Tenant $tenant, int $user)
+    {
+        $user = $this->findTenantUser($tenant, $user);
+
+        if ($user->trashed()) {
+            return redirect()->route('owner.tenants.show', $tenant)
+                ->with('info', 'El usuario ya estaba desactivado.');
+        }
+
+        if ($this->isLastActiveTenantAdmin($tenant, $user)) {
+            return redirect()->route('owner.tenants.show', $tenant)
+                ->with('error', 'No puedes desactivar al último administrador activo del tenant.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('owner.tenants.show', $tenant)
+            ->with('success', 'Usuario desactivado.');
+    }
+
+    public function restoreUser(Tenant $tenant, int $user)
+    {
+        $user = $this->findTenantUser($tenant, $user);
+
+        if (! $user->trashed()) {
+            return redirect()->route('owner.tenants.show', $tenant)
+                ->with('info', 'El usuario ya está activo.');
+        }
+
+        $user->restore();
+
+        return redirect()->route('owner.tenants.show', $tenant)
+            ->with('success', 'Usuario reactivado.');
+    }
+
     public function supportLogin(Tenant $tenant)
     {
         $admin = $tenant->users()->where('role', 'tenant_admin')->first();
@@ -147,5 +234,23 @@ class TenantController extends Controller
         Auth::login($admin);
 
         return redirect('/dashboard')->with('info', 'Sesión de soporte iniciada');
+    }
+
+    protected function findTenantUser(Tenant $tenant, int $userId): User
+    {
+        return User::withTrashed()
+            ->where('tenant_id', $tenant->id)
+            ->findOrFail($userId);
+    }
+
+    protected function isLastActiveTenantAdmin(Tenant $tenant, User $user): bool
+    {
+        if ($user->role !== 'tenant_admin' || $user->trashed()) {
+            return false;
+        }
+
+        return User::where('tenant_id', $tenant->id)
+            ->where('role', 'tenant_admin')
+            ->count() <= 1;
     }
 }

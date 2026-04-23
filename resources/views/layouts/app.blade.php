@@ -10,6 +10,7 @@
 <body>
     @auth
     @php
+        $user = Auth::user();
         $tenantNavItems = [
             [
                 'label' => 'Dashboard',
@@ -25,38 +26,38 @@
                     || request()->routeIs('categories.*')
                     || request()->routeIs('presentations.*'),
                 'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Zm9-2.3L6.8 7.8 12 10.4l5.2-2.6L12 5.2Zm-6 4.2v5.9l5 2.5v-5.9l-5-2.5Zm7 8.4 5-2.5V9.4l-5 2.5v5.9Z"/></svg>',
-                'children' => [
-                    [
+                'children' => array_values(array_filter([
+                    ! $user->isStaff() ? [
                         'label' => 'Marcas',
                         'href' => route('brands.index'),
                         'active' => request()->routeIs('brands.*'),
                         'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h8l6 6-8 8-6-6V4Zm4 3a1.5 1.5 0 1 0 0 3A1.5 1.5 0 0 0 9 7Z"/></svg>',
-                    ],
-                    [
+                    ] : null,
+                    ! $user->isStaff() ? [
                         'label' => 'Categorías',
                         'href' => route('categories.index'),
                         'active' => request()->routeIs('categories.*'),
                         'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v6H4V5Zm9 0h7v4h-7V5ZM4 13h7v6H4v-6Zm9-2h7v8h-7v-8Z"/></svg>',
-                    ],
-                    [
+                    ] : null,
+                    ! $user->isStaff() ? [
                         'label' => 'Presentaciones',
                         'href' => route('presentations.index'),
                         'active' => request()->routeIs('presentations.*'),
                         'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l1 4v14H6V7l1-4Zm2 2-.5 2h7L15 5H9Zm0 5v8h6v-8H9Z"/></svg>',
-                    ],
-                     [
+                    ] : null,
+                    [
                         'label' => 'Productos',
                         'href' => route('products.index'),
                         'active' => request()->routeIs('products.*'),
                         'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 6v12l8 4 8-4V6l-8-4Zm0 2.2 5.6 2.8L12 9.8 6.4 7 12 4.2ZM6 8.6l5 2.5v8.3l-5-2.5V8.6Zm7 10.8v-8.3l5-2.5v8.3l-5 2.5Z"/></svg>',
                     ],
-                    [
+                    ! $user->isStaff() ? [
                         'label' => 'Recompras',
                         'href' => route('restocks.index'),
                         'active' => request()->routeIs('restocks.*'),
                         'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2l4 4-4 4V7a5 5 0 1 0 4.9 6h2A7 7 0 1 1 12 5Z"/></svg>',
-                    ],
-                ],
+                    ] : null,
+                ])),
             ],
             [
                 'label' => 'Clientes',
@@ -64,24 +65,24 @@
                 'active' => request()->routeIs('customers.*'),
                 'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2-8 4.5V21h16v-2.5C20 16 16.4 14 12 14Z"/></svg>',
             ],
-            [
+            ...($user->canManageSuppliers() ? [[
                 'label' => 'Proveedores',
                 'href' => route('suppliers.index'),
                 'active' => request()->routeIs('suppliers.*'),
                 'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18v-2H3v2Zm2-4h4v-6H5v6Zm5 0h4V7h-4v10Zm5 0h4V3h-4v14Z"/></svg>',
-            ],
+            ]] : []),
             [
                 'label' => 'Ventas',
                 'href' => route('sales.index'),
                 'active' => request()->routeIs('sales.*'),
                 'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l1 4H6l1-4Zm-1 6h12v10H6V10Zm2 2v2h8v-2H8Zm0 4v2h5v-2H8Z"/></svg>',
             ],
-            [
+            ...($user->canAccessFelConfig() ? [[
                 'label' => 'Config FEL',
                 'href' => route('fel-configs.index'),
                 'active' => request()->routeIs('fel-configs.*'),
                 'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19.4 13 .9-1.5-1.7-3-.9.2a6.8 6.8 0 0 0-1.4-.8L16 7h-4l-.3 1a6.8 6.8 0 0 0-1.4.8l-.9-.2-1.7 3 .9 1.5a7.5 7.5 0 0 0 0 1.8l-.9 1.5 1.7 3 .9-.2c.4.3.9.6 1.4.8l.3 1h4l.3-1c.5-.2 1-.5 1.4-.8l.9.2 1.7-3-.9-1.5a7.5 7.5 0 0 0 0-1.8ZM14 15.5A2.5 2.5 0 1 1 14 10.5a2.5 2.5 0 0 1 0 5Z"/></svg>',
-            ],
+            ]] : []),
             [
                 'label' => 'Empresa',
                 'href' => route('company-settings.edit'),

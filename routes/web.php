@@ -34,6 +34,10 @@ Route::middleware(['auth'])->group(function () {
             Route::get('tenants/{tenant}/users', [TenantController::class, 'users'])->name('tenants.users');
             Route::get('tenants/{tenant}/users/create', [TenantController::class, 'createUser'])->name('tenants.users.create');
             Route::post('tenants/{tenant}/users', [TenantController::class, 'storeUser'])->name('tenants.users.store');
+            Route::get('tenants/{tenant}/users/{user}/edit', [TenantController::class, 'editUser'])->name('tenants.users.edit');
+            Route::put('tenants/{tenant}/users/{user}', [TenantController::class, 'updateUser'])->name('tenants.users.update');
+            Route::delete('tenants/{tenant}/users/{user}', [TenantController::class, 'deactivateUser'])->name('tenants.users.deactivate');
+            Route::post('tenants/{tenant}/users/{user}/restore', [TenantController::class, 'restoreUser'])->name('tenants.users.restore');
             Route::get('tenants/{tenant}/support-login', [TenantController::class, 'supportLogin'])->name('tenants.support-login');
         });
 

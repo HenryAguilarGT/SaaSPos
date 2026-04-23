@@ -11,6 +11,7 @@ use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ProductController extends Controller
 {
@@ -57,6 +58,8 @@ class ProductController extends Controller
 
     public function create()
     {
+        $this->ensureCanManageProducts();
+
         [
             'suppliers' => $suppliers,
             'brands' => $brands,
@@ -69,6 +72,8 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
+        $this->ensureCanManageProducts();
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'sku' => 'nullable|string|max:50',
@@ -125,6 +130,8 @@ class ProductController extends Controller
     public function edit(Product $product)
     {
         $this->authorizeProduct($product);
+        $this->ensureCanManageProducts();
+
         [
             'suppliers' => $suppliers,
             'brands' => $brands,
@@ -138,6 +145,7 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $this->authorizeProduct($product);
+        $this->ensureCanManageProducts();
 
         $data = $request->validate([
             'name' => 'required|string|max:255',
@@ -188,6 +196,7 @@ class ProductController extends Controller
     public function destroy(Product $product)
     {
         $this->authorizeProduct($product);
+        $this->ensureCanManageProducts();
 
         $product->delete();
 
@@ -225,5 +234,12 @@ class ProductController extends Controller
             'categories' => Category::where('tenant_id', $tenantId)->orderBy('name')->get(),
             'presentations' => Presentation::where('tenant_id', $tenantId)->orderBy('name')->get(),
         ];
+    }
+
+    protected function ensureCanManageProducts(): void
+    {
+        if (! auth()->user()->canManageProducts()) {
+            throw new HttpException(403, 'El rol staff solo puede consultar productos.');
+        }
     }
 }

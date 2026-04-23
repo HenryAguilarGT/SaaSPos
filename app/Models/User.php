@@ -9,12 +9,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['name', 'email', 'password', 'role', 'tenant_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     protected function casts(): array
     {
@@ -52,6 +53,41 @@ class User extends Authenticatable
     public function isStaff(): bool
     {
         return $this->role === 'staff';
+    }
+
+    public function canManageProducts(): bool
+    {
+        return ! $this->isStaff();
+    }
+
+    public function canManageRestocks(): bool
+    {
+        return ! $this->isStaff();
+    }
+
+    public function canManageSuppliers(): bool
+    {
+        return ! $this->isStaff();
+    }
+
+    public function canManageCustomers(): bool
+    {
+        return true;
+    }
+
+    public function canDeleteCustomers(): bool
+    {
+        return ! $this->isStaff();
+    }
+
+    public function canAccessFelConfig(): bool
+    {
+        return ! $this->isStaff();
+    }
+
+    public function canDeleteSales(): bool
+    {
+        return ! $this->isStaff();
     }
 
     public function canAccessTenant(int $tenantId): bool

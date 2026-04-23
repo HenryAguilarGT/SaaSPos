@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class SaleController extends Controller
 {
@@ -258,6 +259,7 @@ class SaleController extends Controller
     public function destroy(Sale $sale)
     {
         $this->authorizeSale($sale);
+        $this->ensureCanDeleteSales();
 
         $sale->update(['status' => 'cancelled']);
 
@@ -377,5 +379,12 @@ class SaleController extends Controller
         $firstLine = trim(strtok($clean, "\n")) ?: $clean;
 
         return Str::limit($firstLine, 255, '');
+    }
+
+    protected function ensureCanDeleteSales(): void
+    {
+        if (! Auth::user()->canDeleteSales()) {
+            throw new HttpException(403, 'El rol staff no puede eliminar ventas.');
+        }
     }
 }

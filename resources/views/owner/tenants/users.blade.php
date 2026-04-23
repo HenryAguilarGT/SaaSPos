@@ -19,7 +19,9 @@
                 <th>Nombre</th>
                 <th>Email</th>
                 <th>Rol</th>
+                <th>Estado</th>
                 <th>Creado</th>
+                <th class="text-end">Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -28,10 +30,34 @@
                 <td>{{ $user->name }}</td>
                 <td>{{ $user->email }}</td>
                 <td>{{ $user->role }}</td>
+                <td>
+                    @if($user->trashed())
+                        <span class="badge bg-secondary">Inactivo</span>
+                    @else
+                        <span class="badge bg-success">Activo</span>
+                    @endif
+                </td>
                 <td>{{ $user->created_at?->format('d/m/Y H:i') }}</td>
+                <td class="text-end">
+                    <div class="d-inline-flex gap-2 flex-wrap justify-content-end">
+                        <a href="{{ route('owner.tenants.users.edit', [$tenant, $user->id]) }}" class="btn btn-sm btn-warning">Editar</a>
+                        @if($user->trashed())
+                            <form method="POST" action="{{ route('owner.tenants.users.restore', [$tenant, $user->id]) }}">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-success">Reactivar</button>
+                            </form>
+                        @else
+                            <form method="POST" action="{{ route('owner.tenants.users.deactivate', [$tenant, $user->id]) }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Desactivar este usuario?')">Desactivar</button>
+                            </form>
+                        @endif
+                    </div>
+                </td>
             </tr>
             @empty
-            <tr><td colspan="4" class="text-center">No hay usuarios registrados</td></tr>
+            <tr><td colspan="6" class="text-center">No hay usuarios registrados</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -44,7 +70,23 @@
             <h5 class="card-title mb-2">{{ $user->name }}</h5>
             <p class="mb-1"><strong>Email:</strong> {{ $user->email }}</p>
             <p class="mb-1"><strong>Rol:</strong> {{ $user->role }}</p>
-            <p class="mb-0"><strong>Creado:</strong> {{ $user->created_at?->format('d/m/Y H:i') }}</p>
+            <p class="mb-1"><strong>Estado:</strong> {{ $user->trashed() ? 'Inactivo' : 'Activo' }}</p>
+            <p class="mb-3"><strong>Creado:</strong> {{ $user->created_at?->format('d/m/Y H:i') }}</p>
+            <div class="d-grid gap-2">
+                <a href="{{ route('owner.tenants.users.edit', [$tenant, $user->id]) }}" class="btn btn-sm btn-warning">Editar</a>
+                @if($user->trashed())
+                    <form method="POST" action="{{ route('owner.tenants.users.restore', [$tenant, $user->id]) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-success w-100">Reactivar</button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('owner.tenants.users.deactivate', [$tenant, $user->id]) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('¿Desactivar este usuario?')">Desactivar</button>
+                    </form>
+                @endif
+            </div>
         </div>
     </div>
     @empty

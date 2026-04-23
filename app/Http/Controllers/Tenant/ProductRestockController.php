@@ -11,11 +11,14 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ProductRestockController extends Controller
 {
     public function index(Request $request)
     {
+        $this->ensureCanManageRestocks();
+
         $filters = $request->validate([
             'day' => 'nullable|integer|min:1|max:31',
             'date' => 'nullable|date',
@@ -50,6 +53,8 @@ class ProductRestockController extends Controller
 
     public function create(Request $request)
     {
+        $this->ensureCanManageRestocks();
+
         $tenantId = Auth::user()->tenant_id;
 
         $products = Product::where('tenant_id', $tenantId)
@@ -71,6 +76,8 @@ class ProductRestockController extends Controller
 
     public function store(Request $request)
     {
+        $this->ensureCanManageRestocks();
+
         $tenantId = Auth::user()->tenant_id;
 
         $data = $request->validate([
@@ -151,5 +158,12 @@ class ProductRestockController extends Controller
 
         return redirect()->route('restocks.index')
             ->with('success', 'Recompra registrada y stock actualizado.');
+    }
+
+    protected function ensureCanManageRestocks(): void
+    {
+        if (! Auth::user()->canManageRestocks()) {
+            throw new HttpException(403, 'El rol staff solo puede consultar productos.');
+        }
     }
 }

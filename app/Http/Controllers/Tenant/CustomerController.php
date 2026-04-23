@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class CustomerController extends Controller
 {
@@ -85,6 +86,7 @@ class CustomerController extends Controller
     public function destroy(Customer $customer)
     {
         $this->authorizeCustomer($customer);
+        $this->ensureCanDeleteCustomers();
 
         $customer->delete();
 
@@ -96,5 +98,12 @@ class CustomerController extends Controller
     {
         $tenantId = auth()->user()->tenant_id;
         abort_if($customer->tenant_id !== $tenantId, 403);
+    }
+
+    protected function ensureCanDeleteCustomers(): void
+    {
+        if (! auth()->user()->canDeleteCustomers()) {
+            throw new HttpException(403, 'El rol staff no puede eliminar clientes.');
+        }
     }
 }

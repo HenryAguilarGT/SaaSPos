@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Clientes')
 @section('content')
+@php($user = Auth::user())
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Clientes</h1>
     <a href="{{ route('customers.create') }}" class="btn btn-primary">Nuevo Cliente</a>
@@ -53,11 +54,13 @@
                 <td>{{ $customer->address ?: 'N/A' }}</td>
                 <td>
                     <a href="{{ route('customers.edit', $customer) }}" class="btn btn-sm btn-warning">Editar</a>
-                    <form method="POST" action="{{ route('customers.destroy', $customer) }}" class="d-inline">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar?')">Eliminar</button>
-                    </form>
+                    @if($user->canDeleteCustomers())
+                        <form method="POST" action="{{ route('customers.destroy', $customer) }}" class="d-inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar?')">Eliminar</button>
+                        </form>
+                    @endif
                 </td>
             </tr>
             @empty
@@ -76,11 +79,13 @@
             <p class="mb-3"><strong>Dirección:</strong> {{ $customer->address ?: 'N/A' }}</p>
             <div class="d-grid gap-2">
                 <a href="{{ route('customers.edit', $customer) }}" class="btn btn-sm btn-warning">Editar</a>
-                <form method="POST" action="{{ route('customers.destroy', $customer) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-danger w-100" onclick="return confirm('¿Eliminar?')">Eliminar</button>
-                </form>
+                @if($user->canDeleteCustomers())
+                    <form method="POST" action="{{ route('customers.destroy', $customer) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-danger w-100" onclick="return confirm('¿Eliminar?')">Eliminar</button>
+                    </form>
+                @endif
             </div>
         </div>
     </div>

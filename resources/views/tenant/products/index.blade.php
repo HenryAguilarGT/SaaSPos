@@ -1,12 +1,15 @@
 @extends('layouts.app')
 @section('title', 'Productos')
 @section('content')
+@php($user = Auth::user())
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Productos</h1>
-    <div class="d-flex gap-2">
-        <a href="{{ route('restocks.create') }}" class="btn btn-outline-primary">Reabastecer</a>
-        <a href="{{ route('products.create') }}" class="btn btn-primary">Nuevo Producto</a>
-    </div>
+    @if($user->canManageProducts())
+        <div class="d-flex gap-2">
+            <a href="{{ route('restocks.create') }}" class="btn btn-outline-primary">Reabastecer</a>
+            <a href="{{ route('products.create') }}" class="btn btn-primary">Nuevo Producto</a>
+        </div>
+    @endif
 </div>
 
 <div class="card mb-4">
@@ -93,13 +96,15 @@
                 </td>
                 <td>
                     <a href="{{ route('products.show', $product) }}" class="btn btn-sm btn-info">Ver</a>
-                    <a href="{{ route('restocks.create', ['product_id' => $product->id]) }}" class="btn btn-sm btn-primary">Recompra</a>
-                    <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-warning">Editar</a>
-                    <form method="POST" action="{{ route('products.destroy', $product) }}" class="d-inline">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar?')">Eliminar</button>
-                    </form>
+                    @if($user->canManageProducts())
+                        <a href="{{ route('restocks.create', ['product_id' => $product->id]) }}" class="btn btn-sm btn-primary">Recompra</a>
+                        <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-warning">Editar</a>
+                        <form method="POST" action="{{ route('products.destroy', $product) }}" class="d-inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar?')">Eliminar</button>
+                        </form>
+                    @endif
                 </td>
             </tr>
             @empty
@@ -134,13 +139,15 @@
             <p class="mb-3"><strong>Vence:</strong> {{ $product->expiration_date?->format('d/m/Y') ?? 'N/A' }}</p>
             <div class="d-grid gap-2">
                 <a href="{{ route('products.show', $product) }}" class="btn btn-sm btn-info">Ver</a>
-                <a href="{{ route('restocks.create', ['product_id' => $product->id]) }}" class="btn btn-sm btn-primary">Recompra</a>
-                <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-warning">Editar</a>
-                <form method="POST" action="{{ route('products.destroy', $product) }}">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-danger w-100" onclick="return confirm('¿Eliminar?')">Eliminar</button>
-                </form>
+                @if($user->canManageProducts())
+                    <a href="{{ route('restocks.create', ['product_id' => $product->id]) }}" class="btn btn-sm btn-primary">Recompra</a>
+                    <a href="{{ route('products.edit', $product) }}" class="btn btn-sm btn-warning">Editar</a>
+                    <form method="POST" action="{{ route('products.destroy', $product) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-danger w-100" onclick="return confirm('¿Eliminar?')">Eliminar</button>
+                    </form>
+                @endif
             </div>
         </div>
     </div>
