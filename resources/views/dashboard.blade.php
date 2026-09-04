@@ -3,6 +3,7 @@
 @section('content')
 @php
     $user = Auth::user();
+    $tenantIsApproved = $user->isSuperadmin() || $user->tenant?->isApproved();
     $stats = [
         [
             'title' => 'Productos',
@@ -44,6 +45,12 @@
 <h1>Dashboard</h1>
 <p>Bienvenido, {{ $user->name }}</p>
 
+@if(! $tenantIsApproved)
+    <div class="alert alert-warning">
+        Tu tenant está pendiente de activación. Ya puedes iniciar sesión, pero los módulos permanecerán bloqueados hasta que un administrador apruebe tu acceso.
+    </div>
+@else
+
 <div class="row mt-4 g-4 dashboard-grid">
     @foreach($stats as $stat)
         <div class="col-12 col-sm-6 col-xl-3">
@@ -65,4 +72,5 @@
 <div class="mt-4">
     <a href="{{ route('sales.create') }}" class="btn btn-success btn-lg">Nueva Venta</a>
 </div>
+@endif
 @endsection

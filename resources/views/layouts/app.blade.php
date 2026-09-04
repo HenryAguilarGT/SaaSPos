@@ -11,6 +11,7 @@
     @auth
     @php
         $user = Auth::user();
+        $tenantIsApproved = $user->isSuperadmin() || $user->tenant?->isApproved();
         $tenantNavItems = [
             [
                 'label' => 'Dashboard',
@@ -90,6 +91,10 @@
                 'icon' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-2H4v2Zm2-4h3V4H6v12Zm5 0h3V8h-3v8Zm5 0h3V11h-3v5Z"/></svg>',
             ],
         ];
+
+        if (! $tenantIsApproved && ! $user->isSuperadmin()) {
+            $tenantNavItems = array_values(array_filter($tenantNavItems, fn ($item) => $item['label'] === 'Dashboard'));
+        }
     @endphp
     <div class="mobile-topbar d-md-none px-3 py-3 d-flex align-items-center justify-content-between">
         <button class="btn btn-icon" type="button" onclick="toggleMobileMenu()" aria-label="Abrir menú">

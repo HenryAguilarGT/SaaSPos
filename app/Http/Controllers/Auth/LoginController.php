@@ -25,12 +25,6 @@ class LoginController extends Controller
             return redirect()->route('owner.tenants.index');
         }
 
-        if (! $user->tenant || ! $user->tenant->isApproved()) {
-            Auth::logout();
-
-            return redirect('/login')->with('error', 'Tu tenant no está activo');
-        }
-
         return redirect('/dashboard');
     }
 }

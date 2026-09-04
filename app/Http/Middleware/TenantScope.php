@@ -24,6 +24,10 @@ class TenantScope
             return redirect('/login')->with('error', 'Tu cuenta no tiene un tenant asignado.');
         }
 
+        if (! $user->tenant || ! $user->tenant->isApproved()) {
+            return redirect('/dashboard')->with('error', 'Tu tenant aún no ha sido aprobado. Por ahora los módulos están bloqueados.');
+        }
+
         return $next($request);
     }
 }
